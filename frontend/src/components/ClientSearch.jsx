@@ -8,6 +8,7 @@ export default function ClientSearch() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [openIndexes, setOpenIndexes] = useState(new Set());
+  const canSearch = !loading && fio.trim() !== "" && installmentNumber !== "";
 
   const API_URL = (
     import.meta.env.VITE_FINPAY_API_URL ||
@@ -22,7 +23,10 @@ export default function ClientSearch() {
   };
 
   // === ПОИСК РАССРОЧКИ ===
-  const searchInstallments = async () => {
+  const searchInstallments = async (event) => {
+    event.preventDefault();
+    if (!canSearch) return;
+
     setLoading(true);
     setError("");
     setData(null);
@@ -175,9 +179,10 @@ export default function ClientSearch() {
             Поиск рассрочек
           </h3>
 
-          <div className="flex flex-col md:flex-row gap-4 mb-4">
+          <form onSubmit={searchInstallments} className="flex flex-col md:flex-row gap-4 mb-4">
             <input
               type="text"
+              aria-label="Фамилия Имя Отчество"
               placeholder="Фамилия Имя Отчество"
               value={fio}
               onChange={(e) => setFio(e.target.value)}
@@ -185,28 +190,33 @@ export default function ClientSearch() {
             />
 
             <input
-              type="number"
+              type="text"
+              inputMode="numeric"
+              aria-label="Номер рассрочки"
               placeholder="Номер рассрочки"
               value={installmentNumber}
-              onChange={(e) => setInstallmentNumber(e.target.value)}
-              className="flex-1 no-arrows p-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-[#2d9f8a]"
+              onChange={(e) => {
+                const value = e.target.value.replace(/\s/g, "");
+                if (/^\d*$/.test(value)) setInstallmentNumber(value);
+              }}
+              className="flex-1 p-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-[#2d9f8a]"
             />
 
             <button
-              onClick={searchInstallments}
-              disabled={loading || !fio || !installmentNumber}
+              type="submit"
+              disabled={!canSearch}
               className={`px-10 py-3 rounded-full font-semibold transition-all ${
-                loading || !fio || !installmentNumber
+                !canSearch
                   ? "bg-gray-300 text-gray-500"
                   : "bg-gradient-to-r from-[#043c6f] to-[#5bc5a7] text-white hover:scale-105"
               }`}
             >
               {loading ? "Поиск..." : "Найти"}
             </button>
-          </div>
+          </form>
 
           {error && (
-            <div className="p-4 bg-red-50 border border-red-200 rounded-xl">
+            <div role="alert" className="p-4 bg-red-50 border border-red-200 rounded-xl">
               <p className="text-red-700 font-medium">{error}</p>
             </div>
           )}

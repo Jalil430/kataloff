@@ -5,7 +5,8 @@ import React, {
   useCallback,
   useMemo,
 } from "react";
-import { sendCalc, getWhatsAppNumber } from "../lib/api.js";
+import { TbBulb, TbInfoCircle } from "react-icons/tb";
+import { getInstallmentLimits, sendCalc, getWhatsAppNumber } from "../lib/api.js";
 import ModalForm from "./ModalForm.jsx";
 import ContactSection from "./ContactSection.jsx";
 
@@ -81,17 +82,7 @@ export default function Calculator() {
   const [hasGuarantor, setHasGuarantor] = useState(true);
   const [hasDown, setHasDown] = useState(false);
 
-  /* динамический потолок цены */
-  const maxPrice = useMemo(
-    () => (hasGuarantor && hasDown ? 200_000 : 100_000),
-    [hasGuarantor, hasDown]
-  );
-
-  /* динамический максимум срока */
-  const maxTerm = useMemo(
-    () => (hasGuarantor && hasDown ? 12 : 10),
-    [hasGuarantor, hasDown]
-  );
+  const { maxPrice, maxTerm } = getInstallmentLimits(hasGuarantor, hasDown);
 
   /* стоимость */
   const [price, setPrice] = useState(50_000);
@@ -114,9 +105,30 @@ export default function Calculator() {
   const [downInputValue, setDownInputValue] = useState("0");
   const [downPercent, setDownPercent] = useState(0);
   const [downInfoOpen, setDownInfoOpen] = useState(false);
+  const downInfoButtonRef = useRef(null);
+  const downInfoPopupRef = useRef(null);
+  const downControlOpacity = hasDown ? "" : "opacity-50";
 
   const priceRef = useRef(price);
   const downPaymentRef = useRef(downPayment);
+
+  useEffect(() => {
+    if (!downInfoOpen) return;
+
+    const closeDownInfo = (event) => {
+      if (downInfoButtonRef.current?.contains(event.target)) return;
+      // На самой подсказке ждём click, чтобы касание не попало в поле под ней.
+      if (event.type === "pointerdown" && downInfoPopupRef.current?.contains(event.target)) return;
+      setDownInfoOpen(false);
+    };
+
+    document.addEventListener("pointerdown", closeDownInfo, true);
+    document.addEventListener("click", closeDownInfo, true);
+    return () => {
+      document.removeEventListener("pointerdown", closeDownInfo, true);
+      document.removeEventListener("click", closeDownInfo, true);
+    };
+  }, [downInfoOpen]);
 
   useEffect(() => {
     priceRef.current = price;
@@ -138,18 +150,6 @@ export default function Calculator() {
     setDownPercent(total > 0 ? (nextDown / total) * 100 : 0);
   }, []);
 
-  const applyMinimumDownPayment = useCallback((basePrice, currentTerm) => {
-    const { min, max, total } = getDownPaymentBounds(basePrice, currentTerm);
-    const nextDown = normalizeDownPaymentAmount(
-      clamp(downPaymentRef.current, min, max),
-      max
-    );
-
-    setHasDown(true);
-    setDownPayment(nextDown);
-    setDownInputValue(new Intl.NumberFormat("ru-RU").format(nextDown));
-    setDownPercent(total > 0 ? (nextDown / total) * 100 : 0);
-  }, []);
   /* расчёт/WA */
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -176,27 +176,12 @@ export default function Calculator() {
     }
   }, [hasDown, price, downPayment, downPaymentBaseTotal]);
 
-  /* авто-коррекция (БЕЗ сброса term, чтобы 11–12 месяцев работали) */
+  /* Синхронизация взноса при изменении цены или срока */
   useEffect(() => {
-    if (price > maxPrice) {
-      setPrice(maxPrice);
-      setPriceInputValue(new Intl.NumberFormat("ru-RU").format(maxPrice));
-      return;
+    if (hasDown) {
+      syncDownPaymentToBounds(price, term);
     }
-
-    if (!hasDown) {
-      return;
-    }
-
-    syncDownPaymentToBounds(price, term);
-  }, [maxPrice, price, term, hasDown, syncDownPaymentToBounds]);
-
-  // Safety guard: no-guarantor without down payment is disallowed.
-  useEffect(() => {
-    if (!hasGuarantor && !hasDown) {
-      applyMinimumDownPayment(price, term);
-    }
-  }, [hasGuarantor, hasDown, price, term, applyMinimumDownPayment]);
+  }, [price, term, hasDown, syncDownPaymentToBounds]);
 
   /** ===== обработчики стоимости ===== */
   const handlePriceInput = (val) => {
@@ -212,13 +197,11 @@ export default function Calculator() {
       return;
     }
 
-    setPriceInputValue(clean);
-    const num = Number(clean);
-    setPrice(num);
-
-    if (hasDown && num > 0) {
-      syncDownPaymentToBounds(num, term);
-    }
+    const enteredPrice = Number(clean);
+    setPriceInputValue(
+      enteredPrice > maxPrice ? new Intl.NumberFormat("ru-RU").format(maxPrice) : clean
+    );
+    setPrice(Math.min(enteredPrice, maxPrice));
   };
   const handlePriceBlur = () => {
     if (priceInputValue === "" || priceInputValue === "0") {
@@ -267,15 +250,9 @@ export default function Calculator() {
   /** ===== обработчики срока ===== */
   const handleTermInput = (val) => {
     const clean = val.replace(/[^0-9]/g, "");
-    setTermInputValue(clean);
-
-    if (clean === "") {
-      setTerm(3);
-      return;
-    }
-
-    const num = Number(clean);
-    setTerm(num);
+    const enteredTerm = Number(clean);
+    setTermInputValue(enteredTerm > maxTerm ? String(maxTerm) : clean);
+    setTerm(clean === "" ? 3 : Math.min(enteredTerm, maxTerm));
   };
 
   const handleTermBlur = () => {
@@ -377,35 +354,29 @@ export default function Calculator() {
   };
 
   /** ===== переключатели ===== */
-  const handleGuarantorChange = (checked) => {
-    setHasGuarantor(checked);
+  const changeOptions = (nextGuarantor, downSelected) => {
+    const nextDown = !nextGuarantor || downSelected;
+    const limits = getInstallmentLimits(nextGuarantor, nextDown);
+    const nextPrice = Math.min(price, limits.maxPrice);
+    const nextTerm = Math.min(term, limits.maxTerm);
 
-    if (!checked) {
-      applyMinimumDownPayment(priceRef.current, term);
-    }
-  };
+    setHasGuarantor(nextGuarantor);
+    setHasDown(nextDown);
+    setPrice(nextPrice);
+    setPriceInputValue(new Intl.NumberFormat("ru-RU").format(nextPrice));
+    setTerm(nextTerm);
+    setTermInputValue(String(nextTerm));
 
-  const handleDownToggle = (checked) => {
-    if (!hasGuarantor && !checked) {
-      return;
-    }
-
-    setHasDown(checked);
-    if (!checked) {
+    if (nextDown) {
+      syncDownPaymentToBounds(nextPrice, nextTerm);
+    } else {
       setDownPayment(0);
       setDownInputValue("0");
       setDownPercent(0);
-    } else {
-      applyMinimumDownPayment(priceRef.current, term);
     }
   };
   /** ===== запрос расчёта ===== */
   const doCalc = useCallback(async () => {
-    if (!hasGuarantor && !hasDown) {
-      applyMinimumDownPayment(price, term);
-      return;
-    }
-
     const reqId = ++lastReqId.current;
     setError("");
     setLoading(true);
@@ -442,7 +413,6 @@ export default function Calculator() {
     hasDown,
     downPercent,
     downPayment,
-    applyMinimumDownPayment,
   ]);
 
   useEffect(() => {
@@ -691,15 +661,6 @@ export default function Calculator() {
           color: white;
           border-color: ${LOGO_MID};
         }
-        .section-disabled {
-          opacity: 0.5;
-        }
-        .section-disabled .sбер-range::-webkit-slider-thumb {
-          opacity: 0.5;
-        }
-        .section-disabled .sбер-range::-moz-range-thumb {
-          opacity: 0.5;
-        }
         @media (min-width: 768px) {
           .input-fixed-desktop {
             width: 224px !important;
@@ -721,48 +682,13 @@ export default function Calculator() {
           </h1>
         </div>
 
-        {/* карточка с подсказкой - только на мобильных */}
-        <div className="lg:hidden mb-6">
-          <div
-            className="rounded-2xl border p-4"
-            style={{ backgroundColor: INFO_BLUE_BG, borderColor: INFO_BLUE }}
-          >
-            <div className="flex items-start gap-3">
-              <svg
-                className="w-5 h-5 mt-0.5 flex-shrink-0"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-                style={{ color: INFO_BLUE }}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0л-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386л-.548-.547z"
-                />
-              </svg>
-              <div
-                className="text-sm leading-relaxed"
-                style={{ color: INFO_BLUE }}
-              >
-                <p>
-                  Поручитель без взноса — до <b>100 000 ₽</b>
-                  <br />
-                  Поручитель + первый взнос — до <b>200 000 ₽</b>
-                  <br />
-                  Без поручителя первый взнос обязателен (до <b>100 000 ₽</b>)
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <InstallmentLimits className="-mx-3 mb-6 sm:mx-0 lg:hidden" />
 
           {/* селекторы опций */}
           <div className="grid grid-cols-2 gap-3 mb-8 sm:flex sm:flex-wrap">
             <button
-              onClick={() => handleDownToggle(!hasDown)}
+              onClick={() => changeOptions(hasGuarantor, !hasDown)}
+              aria-pressed={hasDown}
               disabled={!hasGuarantor}
               className={`option-button ${hasDown ? "active" : ""} ${
                 !hasGuarantor ? "opacity-70 cursor-not-allowed" : ""
@@ -773,7 +699,8 @@ export default function Calculator() {
             </button>
 
             <button
-              onClick={() => handleGuarantorChange(!hasGuarantor)}
+              onClick={() => changeOptions(!hasGuarantor, hasDown)}
+              aria-pressed={hasGuarantor}
               className={`option-button ${hasGuarantor ? "active" : ""}`}
             >
               <svg
@@ -808,6 +735,7 @@ export default function Calculator() {
         <div className="grid lg:grid-cols-[3fr_2fr] gap-6">
           {/* левая часть */}
           <div className="space-y-18">
+
             {/* Стоимость */}
             <section>
               <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
@@ -841,7 +769,9 @@ export default function Calculator() {
               </div>
 
               <div className="mb-4">
+                {/* При смене max браузер сам сдвигает ползунок. Новый key синхронизирует его с React. */}
                 <input
+                  key={maxPrice}
                   className="sber-range marks-4"
                   type="range"
                   min={5000}
@@ -917,6 +847,7 @@ export default function Calculator() {
 
               <div className="mb-4">
                 <input
+                  key={maxTerm}
                   className="sber-range marks-4"
                   type="range"
                   min={3}
@@ -961,44 +892,29 @@ export default function Calculator() {
             </section>
 
             {/* Первый взнос */}
-            <section className={`mb-8 ${!hasDown ? "section-disabled" : ""}`}>
+            <section className="mb-8">
               <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
-                <div className="relative mb-2 flex items-center gap-2 md:mb-0">
-                  <h3 className="text-lg font-semibold text-[#223042]">
+                <div className="relative mb-2 flex items-center gap-1 md:mb-0">
+                  <h3 className={`text-lg font-semibold text-[#223042] ${downControlOpacity}`}>
                     Первоначальный взнос
                   </h3>
                   <button
+                    ref={downInfoButtonRef}
                     type="button"
                     onClick={() => setDownInfoOpen((isOpen) => !isOpen)}
-                    className="inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border border-[#d6dbe0] bg-white text-[#2d9f8a] transition hover:border-[#2d9f8a] focus:outline-none focus:ring-2 focus:ring-[#2d9f8a]/30"
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") setDownInfoOpen(false);
+                    }}
+                    className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#087567] transition-colors hover:bg-[#e1f4ef] aria-expanded:bg-[#d6f1e9] focus-visible:outline-2 focus-visible:outline-[#087567]"
                     aria-label="Пояснение о первоначальном взносе"
                     aria-expanded={downInfoOpen}
                     aria-controls="down-payment-info"
                   >
-                    <svg
-                      className="h-4 w-4"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      aria-hidden="true"
-                    >
-                      <circle
-                        cx="12"
-                        cy="12"
-                        r="9"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      />
-                      <path
-                        d="M12 10.75V17"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                      />
-                      <circle cx="12" cy="7.5" r="1.25" fill="currentColor" />
-                    </svg>
+                    <TbInfoCircle size={18} strokeWidth={1.75} aria-hidden="true" />
                   </button>
                   {downInfoOpen && (
                     <div
+                      ref={downInfoPopupRef}
                       id="down-payment-info"
                       className="absolute left-0 top-full z-20 mt-2 w-[min(320px,calc(100vw-3rem))] rounded-xl border border-[#b7dfd4] bg-white p-3 text-sm font-medium leading-snug text-[#223042] shadow-lg"
                       role="status"
@@ -1008,7 +924,7 @@ export default function Calculator() {
                   )}
                 </div>
 
-                <div className="flex items-center gap-3 w-full container-fixed-desktop">
+                <div className={`flex items-center gap-3 w-full container-fixed-desktop ${downControlOpacity}`}>
                   {/* ₽ ручной ввод */}
                   <input
                     type="text"
@@ -1073,7 +989,7 @@ export default function Calculator() {
               </div>
 
               {/* слайдер */}
-              <div className="mb-4">
+              <div className={`mb-4 ${downControlOpacity}`}>
                 <input
                   className="sber-range marks-4"
                   type="range"
@@ -1111,7 +1027,7 @@ export default function Calculator() {
               </div>
 
               {/* деления */}
-              <div className="relative mx-6 overflow-visible">
+              <div className={`relative mx-6 overflow-visible ${downControlOpacity}`}>
                 <div className="relative w-full">
                   <span
                     className="absolute text-gray-500 text-sm whitespace-nowrap"
@@ -1149,41 +1065,7 @@ export default function Calculator() {
 
           {/* правая карточка с расчётом */}
           <aside className="lg:sticky lg:top-4 h-fit space-y-4">
-            {/* карточка с подсказкой - только на десктопе */}
-            <div
-              className="hidden lg:block rounded-2xl border p-4"
-              style={{ backgroundColor: INFO_BLUE_BG, borderColor: INFO_BLUE }}
-            >
-              <div className="flex items-start gap-3">
-                <svg
-                  className="w-5 h-5 mt-0.5 flex-shrink-0"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
-                  style={{ color: INFO_BLUE }}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0л-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386л-.548-.547z"
-                  />
-                </svg>
-                <div
-                  className="text-sm leading-relaxed"
-                  style={{ color: INFO_BLUE }}
-                >
-                  <p>
-                    Поручитель без взноса — до <b>100 000 ₽</b>
-                    <br />
-                    Поручитель + первый взнос — до <b>200 000 ₽</b>
-                    <br />
-                    Без поручителя первый взнос обязателен (до <b>100 000 ₽</b>)
-                  </p>
-                </div>
-              </div>
-            </div>
+            <InstallmentLimits className="hidden lg:block" />
 
             {/* карточка с расчётом */}
             <div
@@ -1317,6 +1199,37 @@ export default function Calculator() {
 }
 
 /** ===== вспомогательные ===== */
+function InstallmentLimits({ className }) {
+  const guarantorOnly = getInstallmentLimits(true, false);
+  const guarantorWithDown = getInstallmentLimits(true, true);
+  const downOnly = getInstallmentLimits(false, true);
+
+  return (
+    <div
+      className={`rounded-2xl border px-4 py-5 max-[390px]:px-3 ${className}`}
+      style={{ backgroundColor: INFO_BLUE_BG, borderColor: INFO_BLUE }}
+    >
+      <div className="flex items-start gap-2 sm:gap-3">
+        <TbBulb
+          className="-mt-px size-5 shrink-0 max-[360px]:hidden sm:size-6"
+          style={{ color: INFO_BLUE }}
+          aria-hidden="true"
+        />
+        <div className="@container min-w-0 flex-1">
+          <dl className="grid grid-cols-[1fr_auto] items-baseline gap-x-[0.4em] gap-y-3 text-[min(3.9cqi,0.875rem)] font-medium text-[#1761a0] whitespace-nowrap tabular-nums @max-[375px]:tracking-[-0.02em]">
+            <dt>Без поручителя</dt>
+            <dd className="text-right font-bold">{fmtRub(downOnly.maxPrice)}</dd>
+            <dt>Поручитель без первого взноса</dt>
+            <dd className="text-right font-bold">{fmtRub(guarantorOnly.maxPrice)}</dd>
+            <dt>Поручитель и первоначальный взнос</dt>
+            <dd className="text-right font-bold">{fmtRub(guarantorWithDown.maxPrice)}</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function InfoRow({ label, value }) {
   return (
     <div className="flex flex-col">

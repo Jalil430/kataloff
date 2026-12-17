@@ -8,9 +8,9 @@ export default function Header() {
   return (
     <header className="bg-white shadow-lg border-b border-gray-100 sticky top-0 z-50">
       <div className="container mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-16 lg:h-20">
+        <div className="flex h-16 items-center justify-between gap-4 whitespace-nowrap lg:h-20">
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-3 hover:opacity-80 transition-opacity">
+          <Link to="/" className="flex shrink-0 items-center space-x-3 hover:opacity-80 transition-opacity">
             <img
               src={`${import.meta.env.BASE_URL}LOGO PNG.png`}
               alt="Kataloff Islamic Finance"
@@ -19,24 +19,24 @@ export default function Header() {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
+          <nav className="hidden items-center gap-5 text-base md:flex lg:gap-8 lg:text-lg">
             <Link
               to="/"
-              className={`text-lg font-medium transition-colors duration-200 hover:text-[#2d9f8a] ${location.pathname === '/' ? 'text-[#2d9f8a] border-b-2 border-[#2d9f8a] pb-1' : 'text-gray-700'
+              className={`font-medium transition-colors duration-200 hover:text-[#2d9f8a] ${location.pathname === '/' ? 'text-[#2d9f8a] border-b-2 border-[#2d9f8a] pb-1' : 'text-gray-700'
                 }`}
             >
               Главная
             </Link>
             <Link
               to="/calculator"
-              className={`text-lg font-medium transition-colors duration-200 hover:text-[#2d9f8a] ${location.pathname === '/calculator' ? 'text-[#2d9f8a] border-b-2 border-[#2d9f8a] pb-1' : 'text-gray-700'
+              className={`font-medium transition-colors duration-200 hover:text-[#2d9f8a] ${location.pathname === '/calculator' ? 'text-[#2d9f8a] border-b-2 border-[#2d9f8a] pb-1' : 'text-gray-700'
                 }`}
             >
               Калькулятор
             </Link>
             <Link
               to="/check"
-              className={`text-lg font-medium transition-colors duration-200 hover:text-[#2d9f8a] ${location.pathname === '/check' ? 'text-[#2d9f8a] border-b-2 border-[#2d9f8a] pb-1' : 'text-gray-700'
+              className={`font-medium transition-colors duration-200 hover:text-[#2d9f8a] ${location.pathname === '/check' ? 'text-[#2d9f8a] border-b-2 border-[#2d9f8a] pb-1' : 'text-gray-700'
                 }`}
             >
               Мои рассрочки
@@ -47,7 +47,7 @@ export default function Header() {
           <div className="hidden md:flex items-center space-x-4">
             <Link
               to="/calculator"
-              className="bg-gradient-to-r from-[#043c6f] to-[#5bc5a7] text-white px-6 py-3 rounded-full font-semibold hover:shadow-lg transform hover:scale-105 transition-all duration-200"
+              className="bg-gradient-to-r from-[#043c6f] to-[#5bc5a7] text-white px-4 py-2.5 text-sm lg:px-6 lg:py-3 lg:text-base rounded-full font-semibold hover:shadow-lg transform hover:scale-105 transition duration-200"
             >
               Рассчитать рассрочку
             </Link>

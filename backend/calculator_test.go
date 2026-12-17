@@ -2,7 +2,7 @@ package main
 
 import "testing"
 
-func TestLimitsRaiseAffectedPriceCapsTo100k(t *testing.T) {
+func TestInstallmentLimits(t *testing.T) {
 	testCases := []struct {
 		name      string
 		guarantor bool
@@ -21,8 +21,15 @@ func TestLimitsRaiseAffectedPriceCapsTo100k(t *testing.T) {
 			name:      "without guarantor with down payment",
 			guarantor: false,
 			down:      true,
-			wantPrice: 100000,
+			wantPrice: 70000,
 			wantTerm:  10,
+		},
+		{
+			name:      "guarantor with down payment",
+			guarantor: true,
+			down:      true,
+			wantPrice: 200000,
+			wantTerm:  12,
 		},
 	}
 
