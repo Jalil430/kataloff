@@ -29,15 +29,15 @@ const WITHOUT_DOWN_MARKUP_BY_TERM = {
 const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
 const roundTo50 = (n) => Math.ceil(n / 50) * 50;
 
-function limits(hasGuarantor, hasDown) {
+export function getInstallmentLimits(hasGuarantor, hasDown) {
   if (hasGuarantor && hasDown) {
-    return { maxPrice: 200000, maxTerm: 12 };
+    return { maxPrice: 200_000, maxTerm: 12 };
   }
   if (hasGuarantor && !hasDown) {
-    return { maxPrice: 100000, maxTerm: 10 };
+    return { maxPrice: 100_000, maxTerm: 10 };
   }
   if (!hasGuarantor && hasDown) {
-    return { maxPrice: 100000, maxTerm: 10 };
+    return { maxPrice: 70_000, maxTerm: 10 };
   }
 
   throw new Error("Без поручителя требуется первый взнос");
@@ -59,7 +59,7 @@ function compute(payload) {
     req.hasGuarantor = true;
   }
 
-  const { maxPrice, maxTerm } = limits(req.hasGuarantor, req.hasDown);
+  const { maxPrice, maxTerm } = getInstallmentLimits(req.hasGuarantor, req.hasDown);
 
   if (req.price > maxPrice) {
     throw new Error("Превышена допустимая сумма");
