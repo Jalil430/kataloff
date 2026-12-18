@@ -1,4 +1,8 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { TbLogout } from "react-icons/tb";
+import { normalizeName, readPersonalLink } from "../lib/personalLink.js";
+import { forgetLookup, rememberLookup, restoreLookup } from "../lib/rememberLookup.js";
 import ContactSection from "./ContactSection.jsx";
 
 const SUMMARY_FIELDS = [
@@ -11,13 +15,13 @@ const SUMMARY_FIELDS = [
 
 // Ask one FinPay company (identified by its API key) for the installment.
 // Resolves to { ok: true, json } or { ok: false, status, message }.
-async function lookupWithKey(apiUrl, key, number, name) {
+async function lookupWithKey(apiUrl, key, number, name, signal) {
   try {
     const res = await fetch(
       `${apiUrl}/installments/search?installment_number=${encodeURIComponent(
         number
       )}&client_name=${encodeURIComponent(name)}`,
-      { headers: { "X-API-Key": key, "Content-Type": "application/json" } }
+      { signal, cache: "no-store", headers: { "X-API-Key": key, "Content-Type": "application/json" } }
     );
     if (res.ok) {
       const json = await res.json();
@@ -76,15 +80,7 @@ function errorFor(failures) {
   return "Не удалось получить данные. Проверьте введенную информацию.";
 }
 
-export default function ClientSearch() {
-  const [fio, setFio] = useState("");
-  const [installmentNumber, setInstallmentNumber] = useState("");
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [openIndexes, setOpenIndexes] = useState(new Set());
-  const canSearch = !loading && fio.trim() !== "" && installmentNumber !== "";
-
+async function findInstallments({ name, number }, signal) {
   const API_URL = (
     import.meta.env.VITE_FINPAY_API_URL ||
     import.meta.env.VITE_API_URL ||
@@ -103,52 +99,169 @@ export default function ClientSearch() {
     .map((key) => key.trim())
     .filter(Boolean);
 
-  // === НОРМАЛИЗАЦИЯ ПРОБЕЛОВ ===
-  const normalizeWhitespace = (str) => {
-    return str.replace(/\s+/g, " ").trim();
-  };
+  if (!API_URL || KEYS.length === 0) {
+    throw new Error("Поиск рассрочек временно недоступен.");
+  }
 
-  // === ПОИСК РАССРОЧКИ ===
-  const searchInstallments = async (event) => {
-    event.preventDefault();
-    if (!canSearch) return;
+  const results = await Promise.all(
+    KEYS.map((key) =>
+      lookupWithKey(API_URL, key, number, name, signal)
+    )
+  );
+  const found = results
+    .filter((r) => r.ok && r.json?.installments?.length > 0)
+    .map((r) => r.json);
 
+  if (found.length === 0) {
+    const failures = results.filter((r) => !r.ok);
+    if (failures.length === 0)
+      throw new Error("Рассрочки не найдены для указанного клиента");
+    throw new Error(errorFor(failures));
+  }
+
+  return mergeResults(found);
+}
+
+export default function ClientSearch() {
+  const { search } = useLocation();
+  const navigate = useNavigate();
+  const [incoming, setIncoming] = useState("");
+  const fromLink = new URLSearchParams(search).has("data");
+
+  useEffect(() => {
+    if (!fromLink) return;
+    setIncoming(search);
+    navigate("/check", { replace: true });
+  }, [fromLink, navigate, search]);
+
+  // Unmount the previous result before processing a new link, even a malformed one.
+  if (fromLink) return null;
+  return <LookupScreen initialQuery={incoming} clearIncoming={setIncoming} />;
+}
+
+function LookupScreen({ initialQuery, clearIncoming }) {
+  const [query] = useState(initialQuery);
+  const [fio, setFio] = useState("");
+  const [installmentNumber, setInstallmentNumber] = useState("");
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [openIndexes, setOpenIndexes] = useState(new Set());
+  const [personal, setPersonal] = useState(null);
+  const [initializing, setInitializing] = useState(true);
+  const active = useRef(null);
+  const channel = useRef(null);
+  const canSearch = !loading && fio.trim() !== "" && installmentNumber !== "";
+
+  const reset = useCallback(() => {
+    active.current?.abort();
+    setPersonal(null);
+    setInitializing(false);
+    setLoading(false);
+    setFio("");
+    setInstallmentNumber("");
+    setError("");
+    setData(null);
+    setOpenIndexes(new Set());
+  }, []);
+
+  const logout = useCallback(async () => {
+    reset();
+    // Keep the search form hidden until the saved lookup has been deleted.
+    setInitializing(true);
+    channel.current?.postMessage("reset");
+    try {
+      await forgetLookup();
+    } catch {
+      setError("Не удалось удалить данные. Очистите данные сайта в настройках браузера.");
+    } finally {
+      setInitializing(false);
+    }
+  }, [reset]);
+
+  const search = useCallback(async (fields, fromLink = false) => {
+    active.current?.abort();
+    const request = new AbortController();
+    active.current = request;
     setLoading(true);
     setError("");
     setData(null);
     setOpenIndexes(new Set());
-
     try {
-      const fioNormalized = normalizeWhitespace(fio);
-      const numberNormalized = installmentNumber.trim();
-
-      if (!API_URL || KEYS.length === 0) {
-        throw new Error("Поиск рассрочек временно недоступен.");
+      const results = await findInstallments(fields, request.signal);
+      if (request.signal.aborted) return;
+      setData(results);
+      if (fromLink) {
+        const expires = await rememberLookup(fields, request.signal).catch(() => null);
+        if (!request.signal.aborted) {
+          setPersonal({ ...fields, expires, temporary: !expires });
+          if (expires) channel.current?.postMessage("reset");
+        }
       }
-
-      const results = await Promise.all(
-        KEYS.map((key) =>
-          lookupWithKey(API_URL, key, numberNormalized, fioNormalized)
-        )
-      );
-      const found = results
-        .filter((r) => r.ok && r.json?.installments?.length > 0)
-        .map((r) => r.json);
-
-      if (found.length === 0) {
-        const failures = results.filter((r) => !r.ok);
-        if (failures.length === 0)
-          throw new Error("Рассрочки не найдены для указанного клиента");
-        throw new Error(errorFor(failures));
-      }
-
-      setData(mergeResults(found));
     } catch (e) {
-      setError(e.message || "Произошла ошибка");
+      if (!request.signal.aborted) setError(e.message || "Произошла ошибка");
     } finally {
-      setLoading(false);
+      if (!request.signal.aborted) setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(query);
+    const fromLink = params.has("data");
+    clearIncoming("");
+    if (typeof BroadcastChannel !== "undefined") {
+      channel.current = new BroadcastChannel("kataloff-lookup");
+      channel.current.onmessage = reset;
+    }
+    const init = new AbortController();
+    active.current = init;
+    async function start() {
+      let fields;
+      if (fromLink) {
+        channel.current?.postMessage("reset");
+        await forgetLookup().catch(() => {});
+        fields = params.getAll("data").length === 1 && readPersonalLink(params.get("data"));
+      } else {
+        fields = await restoreLookup().catch(() => null);
+      }
+      if (init.signal.aborted) return;
+      setInitializing(false);
+      if (!fields) {
+        if (fromLink) setError("Ссылка повреждена. Скопируйте её целиком или введите данные вручную.");
+        return;
+      }
+      setPersonal(fields);
+      setFio(fields.name);
+      setInstallmentNumber(fields.number);
+      search(fields, fromLink);
+    }
+    const timer = setTimeout(start, 0);
+    return () => {
+      clearTimeout(timer);
+      active.current?.abort();
+      channel.current?.close();
+    };
+  }, [query, clearIncoming, reset, search]);
+
+  useEffect(() => {
+    if (!personal?.expires) return;
+    const checkExpiry = () => {
+      if (Date.now() >= personal.expires) logout();
+    };
+    const timer = setInterval(checkExpiry, 60000);
+    window.addEventListener("pageshow", checkExpiry);
+    document.addEventListener("visibilitychange", checkExpiry);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("pageshow", checkExpiry);
+      document.removeEventListener("visibilitychange", checkExpiry);
+    };
+  }, [personal, logout]);
+
+  function searchInstallments(event) {
+    event.preventDefault();
+    if (canSearch) search({ name: normalizeName(fio), number: installmentNumber });
+  }
 
   // === СТИЛИ ДЛЯ СТАТУСОВ ===
   const getStatusStyle = (status) => {
@@ -229,58 +342,83 @@ export default function ClientSearch() {
           </h1>
         </div>
 
-        {/* SEARCH CARD */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-6">
-          <h3 className="text-lg font-semibold text-[#223042] mb-4">
-            Поиск рассрочек
-          </h3>
-
-          <form onSubmit={searchInstallments} className="flex flex-col md:flex-row gap-4 mb-4">
-            <input
-              type="text"
-              aria-label="Фамилия Имя Отчество"
-              placeholder="Фамилия Имя Отчество"
-              value={fio}
-              onChange={(e) => setFio(e.target.value)}
-              className="flex-1 p-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-[#2d9f8a]"
-            />
-
-            <input
-              type="text"
-              inputMode="numeric"
-              aria-label="Номер рассрочки"
-              placeholder="Номер рассрочки"
-              value={installmentNumber}
-              onChange={(e) => {
-                const value = e.target.value.replace(/\s/g, "");
-                if (/^\d*$/.test(value)) setInstallmentNumber(value);
-              }}
-              className="flex-1 p-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-[#2d9f8a]"
-            />
-
-            <button
-              type="submit"
-              disabled={!canSearch}
-              className={`px-10 py-3 rounded-full font-semibold transition-all ${
-                !canSearch
-                  ? "bg-gray-300 text-gray-500"
-                  : "bg-gradient-to-r from-[#043c6f] to-[#5bc5a7] text-white hover:scale-105"
-              }`}
-            >
-              {loading ? "Поиск..." : "Найти"}
-            </button>
-          </form>
-
-          {error && (
-            <div role="alert" className="p-4 bg-red-50 border border-red-200 rounded-xl">
-              <p className="text-red-700 font-medium">{error}</p>
+        {initializing ? (
+          <p role="status" className="mb-6 text-[#506171]">Проверяем данные…</p>
+        ) : personal ? (
+          <section className="mb-6 rounded-2xl border border-[#bfdfd9] bg-[#edfaf6] p-4 text-[#223042]">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p role="status" className="min-w-0 flex-1 basis-52 text-sm leading-relaxed">
+                {loading ? "Ищем ваши рассрочки…" : personal.expires
+                  ? "Вход сохранён до " + formatDate(personal.expires)
+                  : personal.temporary
+                  ? "Сохранить вход не удалось. В следующий раз откройте ссылку снова."
+                  : "Поиск по персональной ссылке"}
+              </p>
+              <button type="button" onClick={logout}
+                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#b9d8d2] bg-white px-4 font-semibold text-[#087567] hover:bg-[#f8fffc]">
+                <TbLogout aria-hidden="true" size={18} /> Выйти
+              </button>
             </div>
-          )}
-        </div>
+            {error && (
+              <div role="alert" className="mt-3 text-sm text-red-700">
+                <p>{error}</p>
+                <button type="button" className="mt-2 cursor-pointer font-semibold underline"
+                  onClick={() => search(personal, !personal.expires)}>Повторить поиск</button>
+                <button type="button" className="mt-2 ml-4 cursor-pointer font-semibold underline"
+                  onClick={logout}>Ввести вручную</button>
+              </div>
+            )}
+          </section>
+        ) : (
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-6">
+            <h3 className="text-lg font-semibold text-[#223042] mb-4">
+              Поиск рассрочек
+            </h3>
 
-        {/* ===== PART 2 — вставляй следующую часть сюда */}
+            <form onSubmit={searchInstallments} className="flex flex-col md:flex-row gap-4 mb-4">
+              <input
+                type="text"
+                aria-label="Фамилия Имя Отчество"
+                placeholder="Фамилия Имя Отчество"
+                value={fio}
+                onChange={(e) => setFio(e.target.value)}
+                className="flex-1 p-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-[#2d9f8a]"
+              />
 
-        {/* Client Info Card */}
+              <input
+                type="text"
+                inputMode="numeric"
+                aria-label="Номер рассрочки"
+                placeholder="Номер рассрочки"
+                value={installmentNumber}
+                onChange={(e) => {
+                  const value = e.target.value.replace(/\s/g, "");
+                  if (/^\d*$/.test(value)) setInstallmentNumber(value);
+                }}
+                className="flex-1 p-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-[#2d9f8a]"
+              />
+
+              <button
+                type="submit"
+                disabled={!canSearch}
+                className={`px-10 py-3 rounded-full font-semibold transition-all ${
+                  !canSearch
+                    ? "bg-gray-300 text-gray-500"
+                    : "bg-gradient-to-r from-[#043c6f] to-[#5bc5a7] text-white hover:scale-105"
+                }`}
+              >
+                {loading ? "Поиск..." : "Найти"}
+              </button>
+            </form>
+
+            {error && (
+              <div role="alert" className="p-4 bg-red-50 border border-red-200 rounded-xl">
+                <p className="text-red-700 font-medium">{error}</p>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* CLIENT INFO CARD */}
         {data && (
           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-6">
