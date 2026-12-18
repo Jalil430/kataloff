@@ -1,6 +1,81 @@
 import { useState } from "react";
 import ContactSection from "./ContactSection.jsx";
 
+const SUMMARY_FIELDS = [
+  "total_installments",
+  "total_amount",
+  "total_paid",
+  "total_remaining",
+  "total_overdue",
+];
+
+// Ask one FinPay company (identified by its API key) for the installment.
+// Resolves to { ok: true, json } or { ok: false, status, message }.
+async function lookupWithKey(apiUrl, key, number, name) {
+  try {
+    const res = await fetch(
+      `${apiUrl}/installments/search?installment_number=${encodeURIComponent(
+        number
+      )}&client_name=${encodeURIComponent(name)}`,
+      { headers: { "X-API-Key": key, "Content-Type": "application/json" } }
+    );
+    if (res.ok) {
+      const json = await res.json();
+      return { ok: true, json };
+    }
+    let message = "";
+    try {
+      const body = await res.json();
+      message =
+        body?.error?.message ||
+        body?.message ||
+        (typeof body?.error === "string" ? body.error : "");
+    } catch {
+      message = "";
+    }
+    return { ok: false, status: res.status, message };
+  } catch {
+    return { ok: false, status: 0, message: "" };
+  }
+}
+
+// Two companies, two keys: results from every company that knows the client
+// are merged into one response (summary totals are added up).
+function mergeResults(found) {
+  const [first, ...rest] = found;
+  const merged = {
+    client: first.client,
+    summary: { ...first.summary },
+    installments: [...(first.installments || [])],
+  };
+  for (const item of rest) {
+    for (const field of SUMMARY_FIELDS) {
+      merged.summary[field] =
+        (merged.summary[field] || 0) + (item.summary?.[field] || 0);
+    }
+    merged.installments.push(...(item.installments || []));
+  }
+  return merged;
+}
+
+function errorFor(failures) {
+  const statuses = failures.map((f) => f.status);
+  const pick = statuses.includes(400)
+    ? failures.find((f) => f.status === 400)
+    : statuses.every((st) => st === 404)
+    ? failures[0]
+    : failures.find((f) => f.status !== 404);
+  if (pick.message) return pick.message;
+  if (pick.status === 404)
+    return "Рассрочка не найдена. Проверьте номер рассрочки и ФИО клиента.";
+  if (pick.status === 400)
+    return "Неверные данные. Проверьте правильность введенной информации.";
+  if (pick.status === 401 || pick.status === 403)
+    return "Ошибка авторизации. Обратитесь к администратору.";
+  if (pick.status >= 500) return "Ошибка сервера. Попробуйте позже.";
+  return "Не удалось получить данные. Проверьте введенную информацию.";
+}
+
 export default function ClientSearch() {
   const [fio, setFio] = useState("");
   const [installmentNumber, setInstallmentNumber] = useState("");
@@ -15,13 +90,18 @@ export default function ClientSearch() {
     import.meta.env.VITE_API_URL ||
     ""
   ).replace(/\/+$/, "");
-  // Personal FinPay API key (fpk_...) whose role holds only the
-  // "installments:public_lookup" permission. The legacy shared token
-  // (VITE_FINPAY_LOOKUP_TOKEN) is still read as a fallback.
-  const TOKEN =
+  // Personal FinPay API keys (fpk_...), one per company, each with only the
+  // "installments:public_lookup" permission. VITE_FINPAY_LOOKUP_KEYS takes a
+  // comma-separated list; the single-key and legacy-token variables still work.
+  const KEYS = (
+    import.meta.env.VITE_FINPAY_LOOKUP_KEYS ||
     import.meta.env.VITE_FINPAY_LOOKUP_KEY ||
     import.meta.env.VITE_FINPAY_LOOKUP_TOKEN ||
-    "";
+    ""
+  )
+    .split(",")
+    .map((key) => key.trim())
+    .filter(Boolean);
 
   // === НОРМАЛИЗАЦИЯ ПРОБЕЛОВ ===
   const normalizeWhitespace = (str) => {
@@ -42,57 +122,27 @@ export default function ClientSearch() {
       const fioNormalized = normalizeWhitespace(fio);
       const numberNormalized = installmentNumber.trim();
 
-      if (!API_URL || !TOKEN) {
+      if (!API_URL || KEYS.length === 0) {
         throw new Error("Поиск рассрочек временно недоступен.");
       }
 
-      const url = `${API_URL}/installments/search?installment_number=${encodeURIComponent(
-        numberNormalized
-      )}&client_name=${encodeURIComponent(fioNormalized)}`;
+      const results = await Promise.all(
+        KEYS.map((key) =>
+          lookupWithKey(API_URL, key, numberNormalized, fioNormalized)
+        )
+      );
+      const found = results
+        .filter((r) => r.ok && r.json?.installments?.length > 0)
+        .map((r) => r.json);
 
-      const res = await fetch(url, {
-        headers: {
-          "X-API-Key": TOKEN,
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (!res.ok) {
-        let apiMessage = "";
-        try {
-          const body = await res.json();
-          apiMessage =
-            body?.error?.message ||
-            body?.message ||
-            (typeof body?.error === "string" ? body.error : "");
-        } catch {
-          apiMessage = "";
-        }
-
-        let localizedError;
-        if (res.status === 404) {
-          localizedError =
-            "Рассрочка не найдена. Проверьте номер рассрочки и ФИО клиента.";
-        } else if (res.status === 400) {
-          localizedError =
-            "Неверные данные. Проверьте правильность введенной информации.";
-        } else if (res.status === 401) {
-          localizedError = "Ошибка авторизации. Обратитесь к администратору.";
-        } else if (res.status === 500) {
-          localizedError = "Ошибка сервера. Попробуйте позже.";
-        } else {
-          localizedError =
-            "Не удалось получить данные. Проверьте введенную информацию.";
-        }
-
-        throw new Error(apiMessage || localizedError);
+      if (found.length === 0) {
+        const failures = results.filter((r) => !r.ok);
+        if (failures.length === 0)
+          throw new Error("Рассрочки не найдены для указанного клиента");
+        throw new Error(errorFor(failures));
       }
 
-      const json = await res.json();
-      if (!json || !json.installments || json.installments.length === 0)
-        throw new Error("Рассрочки не найдены для указанного клиента");
-
-      setData(json);
+      setData(mergeResults(found));
     } catch (e) {
       setError(e.message || "Произошла ошибка");
     } finally {
