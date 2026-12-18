@@ -23,6 +23,6 @@ Commit and push the generated `docs/` folder.
 
 - The calculator runs fully in the browser and does not require the Go backend.
 - `VITE_WHATSAPP_NUMBER` is optional; if omitted, the frontend uses `79380000599`.
-- The installment lookup page calls the FinPay API directly from the browser. Any `VITE_FINPAY_LOOKUP_TOKEN` used for a GitHub Pages build is public in the generated JavaScript. Keep it blank unless that token is meant to be public.
+- The installment lookup page calls the FinPay API directly from the browser. The key (`VITE_FINPAY_LOOKUP_KEY`) is sent as `X-API-Key` and is public in the generated JavaScript, so it must be a FinPay personal API key whose role holds only `installments:public_lookup`.
 
 Local environment files such as `.env` are ignored by git. Use the checked-in `.env.example` files as templates.

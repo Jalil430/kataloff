@@ -15,7 +15,13 @@ export default function ClientSearch() {
     import.meta.env.VITE_API_URL ||
     ""
   ).replace(/\/+$/, "");
-  const TOKEN = import.meta.env.VITE_FINPAY_LOOKUP_TOKEN || "";
+  // Personal FinPay API key (fpk_...) whose role holds only the
+  // "installments:public_lookup" permission. The legacy shared token
+  // (VITE_FINPAY_LOOKUP_TOKEN) is still read as a fallback.
+  const TOKEN =
+    import.meta.env.VITE_FINPAY_LOOKUP_KEY ||
+    import.meta.env.VITE_FINPAY_LOOKUP_TOKEN ||
+    "";
 
   // === НОРМАЛИЗАЦИЯ ПРОБЕЛОВ ===
   const normalizeWhitespace = (str) => {
@@ -46,7 +52,7 @@ export default function ClientSearch() {
 
       const res = await fetch(url, {
         headers: {
-          Authorization: `Bearer ${TOKEN}`,
+          "X-API-Key": TOKEN,
           "Content-Type": "application/json",
         },
       });
