@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { TbLogout } from "react-icons/tb";
+import { ClientSummary, PaymentHistory } from "./ClientSummary.jsx";
+import { clientSummary } from "../lib/clientSummary.js";
 import { normalizeName, readPersonalLink } from "../lib/personalLink.js";
 import { forgetLookup, rememberLookup, restoreLookup } from "../lib/rememberLookup.js";
 import ContactSection from "./ContactSection.jsx";
@@ -55,7 +57,7 @@ function mergeResults(found) {
   for (const item of rest) {
     for (const field of SUMMARY_FIELDS) {
       merged.summary[field] =
-        (merged.summary[field] || 0) + (item.summary?.[field] || 0);
+        Number(merged.summary[field] ?? 0) + Number(item.summary?.[field] ?? 0);
     }
     merged.installments.push(...(item.installments || []));
   }
@@ -152,6 +154,7 @@ function LookupScreen({ initialQuery, clearIncoming }) {
   const active = useRef(null);
   const channel = useRef(null);
   const canSearch = !loading && fio.trim() !== "" && installmentNumber !== "";
+  const overview = data && clientSummary(data);
 
   const reset = useCallback(() => {
     active.current?.abort();
@@ -344,32 +347,7 @@ function LookupScreen({ initialQuery, clearIncoming }) {
 
         {initializing ? (
           <p role="status" className="mb-6 text-[#506171]">Проверяем данные…</p>
-        ) : personal ? (
-          <section className="mb-6 rounded-2xl border border-[#bfdfd9] bg-[#edfaf6] p-4 text-[#223042]">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p role="status" className="min-w-0 flex-1 basis-52 text-sm leading-relaxed">
-                {loading ? "Ищем ваши рассрочки…" : personal.expires
-                  ? "Вход сохранён до " + formatDate(personal.expires)
-                  : personal.temporary
-                  ? "Сохранить вход не удалось. В следующий раз откройте ссылку снова."
-                  : "Поиск по персональной ссылке"}
-              </p>
-              <button type="button" onClick={logout}
-                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#b9d8d2] bg-white px-4 font-semibold text-[#087567] hover:bg-[#f8fffc]">
-                <TbLogout aria-hidden="true" size={18} /> Выйти
-              </button>
-            </div>
-            {error && (
-              <div role="alert" className="mt-3 text-sm text-red-700">
-                <p>{error}</p>
-                <button type="button" className="mt-2 cursor-pointer font-semibold underline"
-                  onClick={() => search(personal, !personal.expires)}>Повторить поиск</button>
-                <button type="button" className="mt-2 ml-4 cursor-pointer font-semibold underline"
-                  onClick={logout}>Ввести вручную</button>
-              </div>
-            )}
-          </section>
-        ) : (
+        ) : !personal && (
           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-6">
             <h3 className="text-lg font-semibold text-[#223042] mb-4">
               Поиск рассрочек
@@ -419,57 +397,9 @@ function LookupScreen({ initialQuery, clearIncoming }) {
           </div>
         )}
 
-        {/* CLIENT INFO CARD */}
-        {data && (
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-6">
-            <h3 className="text-lg font-semibold text-[#223042] mb-4">
-              Информация о клиенте
-            </h3>
-
-            <div className="grid grid-cols-2 md:grid-cols-15 gap-6 text-sm">
-              <div className="flex flex-col md:col-span-5">
-                <span className="text-gray-500">Имя:</span>
-                <span className="font-semibold text-[#223042] text-base">
-                  {data.client.name}
-                </span>
-              </div>
-
-              <div className="flex flex-col md:col-span-2">
-                <span className="text-gray-500">Найденная рассрочка:</span>
-                <span className="font-semibold text-[#223042] text-base">
-                  № {data.client.searched_installment_number}
-                </span>
-              </div>
-
-              <div className="flex flex-col md:col-span-2">
-                <span className="text-gray-500">Всего рассрочек:</span>
-                <span className="font-semibold text-[#223042] text-base">
-                  {data.summary.total_installments}
-                </span>
-              </div>
-
-              <div className="flex flex-col md:col-span-2">
-                <span className="text-gray-500">Оплачено:</span>
-                <span className="font-semibold text-[#223042] text-base">
-                  {formatCurrency(data.summary.total_paid)}
-                </span>
-              </div>
-
-              <div className="flex flex-col md:col-span-2">
-                <span className="text-gray-500">Остаток:</span>
-                <span className="font-semibold text-[#223042] text-base">
-                  {formatCurrency(data.summary.total_remaining)}
-                </span>
-              </div>
-
-              <div className="flex flex-col md:col-span-2">
-                <span className="text-gray-500">Просрочено:</span>
-                <span className="font-semibold text-[#223042] text-base">
-                  {formatCurrency(data.summary.total_overdue)}
-                </span>
-              </div>
-            </div>
-          </div>
+        {overview && (
+          <ClientSummary client={data.client} summary={data.summary}
+            progress={overview.progress} next={overview.next} />
         )}
 
         {/* INSTALLMENT CARDS */}
@@ -489,7 +419,7 @@ function LookupScreen({ initialQuery, clearIncoming }) {
                     newSet.has(i) ? newSet.delete(i) : newSet.add(i);
                     setOpenIndexes(newSet);
                   }}
-                  className="flex items-center justify-between p-6 cursor-pointer hover:bg-gray-50 transition-colors rounded-2xl"
+                  className="flex items-center justify-between gap-4 p-6 cursor-pointer hover:bg-gray-50 transition-colors rounded-2xl"
                 >
                   <div className="flex-1">
                     <h4 className="text-lg font-semibold text-[#223042] mb-1">
@@ -598,30 +528,30 @@ function LookupScreen({ initialQuery, clearIncoming }) {
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 text-sm">
-                    <div>
+                    <div className="flex flex-wrap gap-x-1 wrap-anywhere">
                       <span className="text-gray-500">Договор:</span>
-                      <span className="font-semibold text-[#223042] ml-1">
+                      <span className="font-semibold text-[#223042]">
                         № {inst.installment_number}
                       </span>
                     </div>
 
-                    <div>
+                    <div className="flex flex-wrap gap-x-1 wrap-anywhere">
                       <span className="text-gray-500">Срок:</span>
-                      <span className="font-semibold text-[#223042] ml-1">
+                      <span className="font-semibold text-[#223042]">
                         {inst.term_months} мес.
                       </span>
                     </div>
 
-                    <div>
+                    <div className="flex flex-wrap gap-x-1 wrap-anywhere">
                       <span className="text-gray-500">Стоимость:</span>
-                      <span className="font-semibold text-[#223042] ml-1">
+                      <span className="font-semibold text-[#223042]">
                         {formatCurrency(inst.installment_price)}
                       </span>
                     </div>
 
-                    <div>
+                    <div className="flex flex-wrap gap-x-1 wrap-anywhere">
                       <span className="text-gray-500">Остаток:</span>
-                      <span className="font-semibold text-[#223042] ml-1">
+                      <span className="font-semibold text-[#223042]">
                         {formatCurrency(inst.remaining_amount)}
                       </span>
                     </div>
@@ -781,6 +711,34 @@ function LookupScreen({ initialQuery, clearIncoming }) {
             </div>
           ))}
 
+        {overview && <PaymentHistory history={overview.history} />}
+
+        {!initializing && personal && (
+          <section className="mb-6 rounded-2xl border border-[#bfdfd9] bg-[#edfaf6] p-4 text-[#223042]">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p role="status" className="min-w-0 flex-1 basis-52 text-sm leading-relaxed">
+                {loading ? "Ищем ваши рассрочки…" : personal.expires
+                  ? "Вход сохранён до " + formatDate(personal.expires)
+                  : personal.temporary
+                  ? "Сохранить вход не удалось. В следующий раз откройте ссылку снова."
+                  : "Поиск по персональной ссылке"}
+              </p>
+              <button type="button" onClick={logout}
+                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#b9d8d2] bg-white px-4 font-semibold text-[#087567] hover:bg-[#f8fffc]">
+                <TbLogout aria-hidden="true" size={18} /> Выйти
+              </button>
+            </div>
+            {error && (
+              <div role="alert" className="mt-3 text-sm text-red-700">
+                <p>{error}</p>
+                <button type="button" className="mt-2 cursor-pointer font-semibold underline"
+                  onClick={() => search(personal, !personal.expires)}>Повторить поиск</button>
+                <button type="button" className="mt-2 ml-4 cursor-pointer font-semibold underline"
+                  onClick={logout}>Ввести вручную</button>
+              </div>
+            )}
+          </section>
+        )}
       </div>
 
       <ContactSection />
