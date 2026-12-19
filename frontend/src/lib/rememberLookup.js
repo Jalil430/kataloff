@@ -1,8 +1,8 @@
-import { REMEMBER_DAYS, validLookup } from "./personalLink.js";
-
-const lifetime = REMEMBER_DAYS * 24 * 60 * 60 * 1000;
+import { validLookup } from "./personalLink.js";
 
 // Keep only the last successful link lookup, never balances or payment details.
+// It has no expiry: it stays until the client presses "Выйти" or the browser
+// clears the site data.
 function withStore(mode, action) {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open("kataloff-personal", 1);
@@ -36,27 +36,20 @@ export async function rememberLookup({ name, number }, signal) {
     { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
   );
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const expires = Date.now() + lifetime;
   const encoded = new TextEncoder().encode(JSON.stringify({ name, number }));
   const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
-  if (signal.aborted) return;
-  await withStore("readwrite", store => store.put({ key, iv, ciphertext, expires }, "current"));
-  return expires;
+  if (signal.aborted) return false;
+  await withStore("readwrite", store => store.put({ key, iv, ciphertext }, "current"));
+  return true;
 }
 
 export async function restoreLookup() {
-  const record = await withStore("readwrite", store => {
-    const result = store.get("current");
-    result.onsuccess = () => {
-      if (result.result && !(result.result.expires > Date.now())) store.delete("current");
-    };
-    return result;
-  });
-  if (!record || !(record.expires > Date.now())) return null;
+  const record = await withStore("readonly", store => store.get("current"));
+  if (!record) return null;
   const bytes = await crypto.subtle.decrypt(
     { name: "AES-GCM", iv: record.iv }, record.key, record.ciphertext
   );
   const { name, number } = JSON.parse(new TextDecoder().decode(bytes));
   if (!validLookup(name, number)) return null;
-  return { name, number, expires: record.expires };
+  return { name, number, saved: true };
 }

@@ -195,10 +195,10 @@ function LookupScreen({ initialQuery, clearIncoming }) {
       if (request.signal.aborted) return;
       setData(results);
       if (fromLink) {
-        const expires = await rememberLookup(fields, request.signal).catch(() => null);
+        const saved = await rememberLookup(fields, request.signal).catch(() => false);
         if (!request.signal.aborted) {
-          setPersonal({ ...fields, expires, temporary: !expires });
-          if (expires) channel.current?.postMessage("reset");
+          setPersonal({ ...fields, saved, temporary: !saved });
+          if (saved) channel.current?.postMessage("reset");
         }
       }
     } catch (e) {
@@ -245,21 +245,6 @@ function LookupScreen({ initialQuery, clearIncoming }) {
       channel.current?.close();
     };
   }, [query, clearIncoming, reset, search]);
-
-  useEffect(() => {
-    if (!personal?.expires) return;
-    const checkExpiry = () => {
-      if (Date.now() >= personal.expires) logout();
-    };
-    const timer = setInterval(checkExpiry, 60000);
-    window.addEventListener("pageshow", checkExpiry);
-    document.addEventListener("visibilitychange", checkExpiry);
-    return () => {
-      clearInterval(timer);
-      window.removeEventListener("pageshow", checkExpiry);
-      document.removeEventListener("visibilitychange", checkExpiry);
-    };
-  }, [personal, logout]);
 
   function searchInstallments(event) {
     event.preventDefault();
@@ -717,8 +702,8 @@ function LookupScreen({ initialQuery, clearIncoming }) {
           <section className="mb-6 rounded-2xl border border-[#bfdfd9] bg-[#edfaf6] p-4 text-[#223042]">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p role="status" className="min-w-0 flex-1 basis-52 text-sm leading-relaxed">
-                {loading ? "Ищем ваши рассрочки…" : personal.expires
-                  ? "Вход сохранён до " + formatDate(personal.expires)
+                {loading ? "Ищем ваши рассрочки…" : personal.saved
+                  ? "Вход сохранён на этом устройстве"
                   : personal.temporary
                   ? "Сохранить вход не удалось. В следующий раз откройте ссылку снова."
                   : "Поиск по персональной ссылке"}
@@ -732,7 +717,7 @@ function LookupScreen({ initialQuery, clearIncoming }) {
               <div role="alert" className="mt-3 text-sm text-red-700">
                 <p>{error}</p>
                 <button type="button" className="mt-2 cursor-pointer font-semibold underline"
-                  onClick={() => search(personal, !personal.expires)}>Повторить поиск</button>
+                  onClick={() => search(personal, !personal.saved)}>Повторить поиск</button>
                 <button type="button" className="mt-2 ml-4 cursor-pointer font-semibold underline"
                   onClick={logout}>Ввести вручную</button>
               </div>
