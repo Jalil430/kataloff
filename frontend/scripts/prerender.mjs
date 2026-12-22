@@ -5,8 +5,8 @@ const origin = "https://kataloff-if.ru";
 const pages = [
   {
     path: "/",
-    title: "Исламская рассрочка в Чечне и Грозном — Kataloff",
-    description: "Рассчитайте стоимость покупки в рассрочку в Чечне. Узнайте наценку и платёж до заявки, а после покупки проверяйте остаток и график платежей с телефона.",
+    title: "Исламская рассрочка в Чечне — Kataloff",
+    description: "Исламская рассрочка на товары для жителей Грозного и всей Чечни. Рассчитайте цену с наценкой и платёж, затем следите за графиком в личном кабинете.",
   },
   {
     path: "/calculator/",
@@ -72,7 +72,17 @@ ${urls}
 </urlset>
 `);
 
-// The private entry point must have no public page content, schema or canonical URL.
-await mkdir("dist/check", { recursive: true });
-await writeFile("dist/check/index.html", template.replace(title,
-  '<title>Мои рассрочки — Kataloff</title><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">'));
+// A public-only build pairs the new pages with the existing isolated account.
+if (process.argv.includes("--public-only")) {
+  const { cp } = await import("node:fs/promises");
+  const account = await readFile("../docs/check/index.html", "utf8");
+  if (!account.includes('src="/assets/') || !account.includes("noindex")) {
+    throw Error("No compatible, independently built account. Use the full configured build.");
+  }
+  await cp("../docs/check", "dist/check", { recursive: true });
+  await cp("../docs/assets", "dist/assets", { recursive: true });
+} else {
+  await mkdir("dist/check", { recursive: true });
+  await writeFile("dist/check/index.html", template.replace(title,
+    '<title>Мои рассрочки — Kataloff</title><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">'));
+}

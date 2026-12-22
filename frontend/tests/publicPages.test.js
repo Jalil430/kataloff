@@ -74,3 +74,15 @@ test("legacy navigation keeps personal data in the fragment", () => {
   assert.equal(run("#//example.com"), undefined);
   assert.equal(run(""), undefined);
 });
+
+test("home page explains the actual quote, limits and personal link", () => {
+  const page = read("index.html").replaceAll("\u00a0", " ").replace(/<[^>]*>/g, "");
+  const quote = compute({ price: 50000, term: 3, hasGuarantor: true, hasDown: false });
+  for (const n of [quote.monthlyPayment, quote.total, quote.totalMarkup, 70000, 100000, 200000]) {
+    assert.ok(page.includes(n.toLocaleString("ru-RU").replaceAll("\u00a0", " ") + " ₽"));
+  }
+  assert.match(page, /личную ссылку от Kataloff/);
+  assert.match(page, /WhatsApp/);
+  assert.match(page, /Работаем только онлайн/);
+  assert.doesNotMatch(page, /одобрение в кратчайшие сроки/);
+});

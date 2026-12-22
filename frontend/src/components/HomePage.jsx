@@ -1,10 +1,5 @@
 import ContactSection from "./ContactSection.jsx";
-
-const LOGO_BLUE = "#043c6f";
-const LOGO_GREEN = "#5bc5a7";
-const LOGO_MID = "#2d9f8a";
-const INFO_BLUE = "#42A5F5";
-const INFO_BLUE_BG = "#E3F2FD";
+import Questions from "./Questions.jsx";
 
 export default function HomePage() {
   return (
@@ -18,7 +13,7 @@ export default function HomePage() {
               Исламская рассрочка <span className="whitespace-nowrap text-white">в Чечне</span>
             </h1>
             <p className="text-xl md:text-2xl text-white/90 mb-12 leading-relaxed max-w-3xl mx-auto">
-              Рассчитайте ежемесячный платёж и узнайте итоговую цену товара с наценкой до подачи заявки. После покупки проверяйте остаток и график платежей с телефона.
+              До заявки узнайте полную цену и платёж в месяц. После покупки следите за графиком и остатком с телефона по личной ссылке.
             </p>
             <div className="flex flex-col sm:flex-row gap-6 justify-center">
               <a
@@ -31,7 +26,7 @@ export default function HomePage() {
                 href="/check/"
                 className="inline-flex items-center justify-center px-8 py-4 bg-white/10 text-white font-semibold rounded-full hover:bg-white/20 transition-all duration-300 border border-white/30 text-lg backdrop-blur-sm"
               >
-                Проверить рассрочку
+                Мои рассрочки
               </a>
             </div>
           </div>
@@ -43,10 +38,10 @@ export default function HomePage() {
         <div className="container mx-auto px-6">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-[#223042] mb-4">
-              Почему выбирают Kataloff?
+              Как устроена рассрочка Kataloff
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Kataloff помогает жителям Грозного и других городов и сёл Чечни покупать товары в рассрочку по нормам ислама.
+              Жители Грозного и других населённых пунктов Чечни могут подать заявку онлайн. Вы выбираете товар, мы покупаем его и продаём вам в рассрочку с согласованной наценкой.
             </p>
           </div>
 
@@ -57,10 +52,9 @@ export default function HomePage() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
               </div>
-              <h3 className="text-xl font-semibold text-[#223042] mb-4">Без процентов</h3>
+              <h3 className="text-xl font-semibold text-[#223042] mb-4">Цена до покупки</h3>
               <p className="text-gray-600 leading-relaxed">
-                Никаких процентов и скрытых комиссий. Только честная торговая наценка, 
-                которая известна заранее.
+                В калькуляторе видно, сколько вы заплатите за товар с учётом наценки. Точную цену согласуем до подписания договора.
               </p>
             </div>
 
@@ -70,10 +64,9 @@ export default function HomePage() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
-              <h3 className="text-xl font-semibold text-[#223042] mb-4">Прозрачность</h3>
+              <h3 className="text-xl font-semibold text-[#223042] mb-4">Выбор условий</h3>
               <p className="text-gray-600 leading-relaxed">
-                Все условия договора понятны и прозрачны. Вы знаете точную сумму 
-                каждого платежа с самого начала.
+                Меняйте срок и первый взнос, чтобы сравнить ежемесячный платёж и общую сумму покупки.
               </p>
             </div>
 
@@ -83,10 +76,9 @@ export default function HomePage() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
               </div>
-              <h3 className="text-xl font-semibold text-[#223042] mb-4">Быстрое оформление</h3>
+              <h3 className="text-xl font-semibold text-[#223042] mb-4">Личный кабинет</h3>
               <p className="text-gray-600 leading-relaxed">
-                Простая процедура оформления. Рассчитайте условия онлайн и 
-                получите одобрение в кратчайшие сроки.
+                Откройте личную ссылку от Kataloff. Вы увидите, сколько уже внесли, сколько осталось и когда следующий платёж.
               </p>
             </div>
           </div>
@@ -98,10 +90,10 @@ export default function HomePage() {
         <div className="container mx-auto px-6">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-[#223042] mb-4">
-              Как это работает?
+              Как подать заявку с телефона
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Простой процесс получения рассрочки в несколько шагов
+              Для начала узнайте цену товара в магазине.
             </p>
           </div>
 
@@ -111,9 +103,9 @@ export default function HomePage() {
                 <div className="w-20 h-20 bg-gradient-to-br from-[#043c6f] to-[#5bc5a7] rounded-full flex items-center justify-center mx-auto mb-6">
                   <span className="text-2xl font-bold text-white">1</span>
                 </div>
-                <h3 className="text-xl font-semibold text-[#223042] mb-4">Рассчитайте</h3>
+                <h3 className="text-xl font-semibold text-[#223042] mb-4">Сравните платежи</h3>
                 <p className="text-gray-600">
-                  Используйте наш калькулятор для расчета условий рассрочки
+                  Укажите цену товара и срок в калькуляторе. Выберите, есть ли у вас поручитель и первый взнос.
                 </p>
               </div>
 
@@ -121,9 +113,9 @@ export default function HomePage() {
                 <div className="w-20 h-20 bg-gradient-to-br from-[#043c6f] to-[#5bc5a7] rounded-full flex items-center justify-center mx-auto mb-6">
                   <span className="text-2xl font-bold text-white">2</span>
                 </div>
-                <h3 className="text-xl font-semibold text-[#223042] mb-4">Подайте заявку</h3>
+                <h3 className="text-xl font-semibold text-[#223042] mb-4">Укажите товар</h3>
                 <p className="text-gray-600">
-                  Заполните простую форму и отправьте заявку на рассмотрение
+                  Нажмите «Оформить рассрочку». Введите ФИО и название товара.
                 </p>
               </div>
 
@@ -131,9 +123,9 @@ export default function HomePage() {
                 <div className="w-20 h-20 bg-gradient-to-br from-[#043c6f] to-[#5bc5a7] rounded-full flex items-center justify-center mx-auto mb-6">
                   <span className="text-2xl font-bold text-white">3</span>
                 </div>
-                <h3 className="text-xl font-semibold text-[#223042] mb-4">Получите товар</h3>
+                <h3 className="text-xl font-semibold text-[#223042] mb-4">Отправьте заявку</h3>
                 <p className="text-gray-600">
-                  После одобрения получите желаемый товар и начните выплаты
+                  Проверьте сообщение в WhatsApp и отправьте его. Мы рассмотрим заявку и свяжемся с вами.
                 </p>
               </div>
             </div>
@@ -143,14 +135,16 @@ export default function HomePage() {
 
 
 
+      <Questions />
+
       {/* CTA Section */}
       <section className="py-20 bg-gradient-to-r from-[#043c6f] to-[#5bc5a7] text-white">
         <div className="container mx-auto px-6 text-center">
           <h2 className="text-3xl md:text-4xl font-bold mb-6">
-            Готовы начать?
+            Сколько платить в месяц?
           </h2>
           <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
-            Выберите стоимость товара и срок, чтобы узнать предварительную сумму платежа.
+            Рассчитайте платёж и полную цену покупки без ввода личных данных.
           </p>
           <a
             href="/calculator/"

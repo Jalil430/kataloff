@@ -1,5 +1,3 @@
-export const REMEMBER_DAYS = 60;
-
 export function normalizeName(value) {
   return value.trim().replace(/\s+/gu, " ");
 }

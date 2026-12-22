@@ -28,7 +28,13 @@ needs the existing FinPay configuration.
 
 ## Publishing via GitHub Pages
 
-Use `npm run build:pages` from `frontend` in the configured release environment.
+For changes limited to the public site, use `npm run build:public` from `frontend`.
+This renders and tests both public pages while preserving the deployed account
+in `docs/check/` and `docs/assets/`. The account still receives legacy links in
+the URL fragment. This mode requires those existing files and skips rebuilding
+the private lookup. It does not need new FinPay credentials.
+
+For a full release including account changes, use `npm run build:pages` from `frontend` in the configured release environment.
 The command checks the lookup settings, builds and tests the full site, then
 updates `docs/`. Check the generated diff, domain and deployment branch before
 publishing. A source change alone does not refresh the checked-in Pages build.

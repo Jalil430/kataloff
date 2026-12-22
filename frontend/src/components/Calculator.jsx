@@ -569,7 +569,7 @@ export default function Calculator() {
         }
         .pill-input-percent {
           background: #f4f6f8;
-          border: 1px солid #d6dbe0;
+          border: 1px solid #d6dbe0;
           border-radius: 14px;
           padding: 10px 14px;
           text-align: center;
@@ -923,7 +923,7 @@ export default function Calculator() {
                       className="absolute left-0 top-full z-20 mt-2 w-[min(320px,calc(100vw-3rem))] rounded-xl border border-[#b7dfd4] bg-white p-3 text-sm font-medium leading-snug text-[#223042] shadow-lg"
                       role="status"
                     >
-                      Чем выше первоначальный взнос, тем ниже торговая наценка.
+                      При первом взносе действует другая наценка. Увеличение взноса уменьшает сумму, которую вы будете выплачивать по месяцам.
                     </div>
                   )}
                 </div>
@@ -1172,9 +1172,7 @@ export default function Calculator() {
               </button>
 
               <p className="text-xs text-gray-500 leading-snug">
-                Стоимость товара и приведенные расчеты через калькулятор
-                являются предварительными. Для точного определения условий
-                договора, пожалуйста, обратитесь на рабочий номер.
+                Расчёт предварительный. Точную цену и график платежей согласуем до подписания договора.
               </p>
 
               {error && (

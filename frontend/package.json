@@ -9,7 +9,8 @@
     "build:pages": "node scripts/require-lookup.mjs && npm test && node scripts/pages.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "npm run build && node --test tests/*.test.js"
+    "test": "npm run build && node --test tests/*.test.js",
+    "build:public": "vite build --mode public-pages && node scripts/prerender.mjs --public-only && node --test tests/*.test.js && node scripts/pages.mjs --public-only"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.14",
