@@ -83,6 +83,10 @@ test("home page explains the actual quote, limits and personal link", () => {
   }
   assert.match(page, /личную ссылку от Kataloff/);
   assert.match(page, /WhatsApp/);
-  assert.match(page, /Работаем только онлайн/);
+  assert.match(page, /укажите ФИО и номер рассрочки\./);
+  for (const path of ["index.html", "calculator/index.html"]) {
+    assert.match(read(path), /Напишите в WhatsApp/);
+    assert.doesNotMatch(read(path), /Работаем только онлайн|Не пересылайте личную ссылку/);
+  }
   assert.doesNotMatch(page, /одобрение в кратчайшие сроки/);
 });
