@@ -6,7 +6,7 @@ import React, {
   useMemo,
 } from "react";
 import { TbBulb, TbInfoCircle } from "react-icons/tb";
-import { getInstallmentLimits, sendCalc, getWhatsAppNumber } from "../lib/api.js";
+import { compute, getInstallmentLimits, sendCalc, getWhatsAppNumber } from "../lib/api.js";
 import ModalForm from "./ModalForm.jsx";
 import ContactSection from "./ContactSection.jsx";
 
@@ -151,7 +151,8 @@ export default function Calculator() {
   }, []);
 
   /* расчёт/WA */
-  const [data, setData] = useState(null);
+  // Render the same initial quote in the HTML and in the interactive calculator.
+  const [data, setData] = useState(() => compute({ price, term, hasGuarantor, hasDown }));
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [wa, setWa] = useState("");
@@ -568,7 +569,7 @@ export default function Calculator() {
         }
         .pill-input-percent {
           background: #f4f6f8;
-          border: 1px солid #d6dbe0;
+          border: 1px solid #d6dbe0;
           border-radius: 14px;
           padding: 10px 14px;
           text-align: center;
@@ -680,6 +681,9 @@ export default function Calculator() {
           >
             Калькулятор рассрочки
           </h1>
+          <p className="text-gray-600">
+            Укажите цену товара и срок. Сравните ежемесячный платёж и итоговую стоимость с первым взносом и без него.
+          </p>
         </div>
 
         <InstallmentLimits className="-mx-3 mb-6 sm:mx-0 lg:hidden" />
@@ -732,7 +736,7 @@ export default function Calculator() {
           </div>
 
         {/* две колонки: слева контролы, справа карточка */}
-        <div className="grid lg:grid-cols-[3fr_2fr] gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-[3fr_2fr] gap-6">
           {/* левая часть */}
           <div className="space-y-18">
 
@@ -785,7 +789,7 @@ export default function Calculator() {
                 />
               </div>
 
-              <div className="relative mx-6 overflow-visible">
+              <div className="relative mx-1 sm:mx-6 overflow-visible">
                 <div className="relative w-full">
                   <span
                     className="absolute text-gray-500 text-sm whitespace-nowrap"
@@ -861,7 +865,7 @@ export default function Calculator() {
                 />
               </div>
 
-              <div className="relative mx-6 overflow-visible">
+              <div className="relative mx-1 sm:mx-6 overflow-visible">
                 <div className="relative w-full">
                   <span
                     className="absolute text-gray-500 text-sm whitespace-nowrap"
@@ -919,7 +923,7 @@ export default function Calculator() {
                       className="absolute left-0 top-full z-20 mt-2 w-[min(320px,calc(100vw-3rem))] rounded-xl border border-[#b7dfd4] bg-white p-3 text-sm font-medium leading-snug text-[#223042] shadow-lg"
                       role="status"
                     >
-                      Чем выше первоначальный взнос, тем ниже торговая наценка.
+                      При первом взносе действует другая наценка. Увеличение взноса уменьшает сумму, которую вы будете выплачивать по месяцам.
                     </div>
                   )}
                 </div>
@@ -1027,7 +1031,7 @@ export default function Calculator() {
               </div>
 
               {/* деления */}
-              <div className={`relative mx-6 overflow-visible ${downControlOpacity}`}>
+              <div className={`relative mx-1 sm:mx-6 overflow-visible ${downControlOpacity}`}>
                 <div className="relative w-full">
                   <span
                     className="absolute text-gray-500 text-sm whitespace-nowrap"
@@ -1123,7 +1127,7 @@ export default function Calculator() {
                     {data ? fmtRub(data.monthlyPayment) : "—"}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-6 text-sm mb-6">
+                  <div className="grid grid-cols-2 gap-3 sm:gap-6 text-sm mb-6">
                     <InfoRow
                       label="Общая сумма рассрочки:"
                       value={data ? fmtRub(data.total) : "—"}
@@ -1168,9 +1172,7 @@ export default function Calculator() {
               </button>
 
               <p className="text-xs text-gray-500 leading-snug">
-                Стоимость товара и приведенные расчеты через калькулятор
-                являются предварительными. Для точного определения условий
-                договора, пожалуйста, обратитесь на рабочий номер.
+                Расчёт предварительный. Точную цену и график платежей согласуем до подписания договора.
               </p>
 
               {error && (
@@ -1232,7 +1234,7 @@ function InstallmentLimits({ className }) {
 
 function InfoRow({ label, value }) {
   return (
-    <div className="flex flex-col">
+    <div className="flex min-w-0 flex-col wrap-anywhere">
       <span className="text-gray-500">{label}</span>
       <span className="font-semibold text-[#223042] text-base">
         {value}
