@@ -1,8 +1,6 @@
-import { Link, useLocation } from "react-router-dom";
 import { useState } from "react";
 
-export default function Header() {
-  const location = useLocation();
+export default function Header({ path }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
@@ -10,51 +8,53 @@ export default function Header() {
       <div className="container mx-auto px-4 sm:px-6">
         <div className="flex h-16 items-center justify-between gap-4 whitespace-nowrap lg:h-20">
           {/* Logo */}
-          <Link to="/" className="flex shrink-0 items-center space-x-3 hover:opacity-80 transition-opacity">
+          <a href="/" className="flex shrink-0 items-center space-x-3 hover:opacity-80 transition-opacity">
             <img
               src={`${import.meta.env.BASE_URL}LOGO PNG.png`}
-              alt="Kataloff Islamic Finance"
+              alt="Kataloff"
               className="h-8 lg:h-12 w-auto"
             />
-          </Link>
+          </a>
 
           {/* Desktop Navigation */}
           <nav className="hidden items-center gap-5 text-base md:flex lg:gap-8 lg:text-lg">
-            <Link
-              to="/"
-              className={`font-medium transition-colors duration-200 hover:text-[#2d9f8a] ${location.pathname === '/' ? 'text-[#2d9f8a] border-b-2 border-[#2d9f8a] pb-1' : 'text-gray-700'
+            <a
+              href="/"
+              className={`font-medium transition-colors duration-200 hover:text-[#2d9f8a] ${path === '/' ? 'text-[#2d9f8a] border-b-2 border-[#2d9f8a] pb-1' : 'text-gray-700'
                 }`}
             >
               Главная
-            </Link>
-            <Link
-              to="/calculator"
-              className={`font-medium transition-colors duration-200 hover:text-[#2d9f8a] ${location.pathname === '/calculator' ? 'text-[#2d9f8a] border-b-2 border-[#2d9f8a] pb-1' : 'text-gray-700'
+            </a>
+            <a
+              href="/calculator/"
+              className={`font-medium transition-colors duration-200 hover:text-[#2d9f8a] ${path === '/calculator/' ? 'text-[#2d9f8a] border-b-2 border-[#2d9f8a] pb-1' : 'text-gray-700'
                 }`}
             >
               Калькулятор
-            </Link>
-            <Link
-              to="/check"
-              className={`font-medium transition-colors duration-200 hover:text-[#2d9f8a] ${location.pathname === '/check' ? 'text-[#2d9f8a] border-b-2 border-[#2d9f8a] pb-1' : 'text-gray-700'
+            </a>
+            <a
+              href="/check/"
+              className={`font-medium transition-colors duration-200 hover:text-[#2d9f8a] ${path === '/check/' ? 'text-[#2d9f8a] border-b-2 border-[#2d9f8a] pb-1' : 'text-gray-700'
                 }`}
             >
               Мои рассрочки
-            </Link>
+            </a>
           </nav>
 
           {/* CTA Button */}
           <div className="hidden md:flex items-center space-x-4">
-            <Link
-              to="/calculator"
+            <a
+              href="/calculator/"
               className="bg-gradient-to-r from-[#043c6f] to-[#5bc5a7] text-white px-4 py-2.5 text-sm lg:px-6 lg:py-3 lg:text-base rounded-full font-semibold hover:shadow-lg transform hover:scale-105 transition duration-200"
             >
               Рассчитать рассрочку
-            </Link>
+            </a>
           </div>
 
           {/* Mobile Menu Button */}
           <button
+            aria-label="Меню"
+            aria-expanded={isMobileMenuOpen}
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             className="md:hidden p-2 rounded-md text-gray-700 hover:text-[#2d9f8a] hover:bg-gray-100 transition-colors"
           >
@@ -70,7 +70,7 @@ export default function Header() {
       </div>
 
       {/* Mobile Menu */}
-      <div className={`md:hidden bg-white border-t border-gray-200 shadow-lg transition-all duration-350 ease-in-out transform ${
+      <div inert={!isMobileMenuOpen} className={`md:hidden bg-white border-t border-gray-200 shadow-lg transition-all duration-350 ease-in-out transform ${
         isMobileMenuOpen 
           ? 'max-h-96 opacity-100 translate-y-0' 
           : 'max-h-0 opacity-0 -translate-y-2 overflow-hidden'
@@ -78,44 +78,44 @@ export default function Header() {
         <div className={`px-4 py-6 space-y-4 transition-all duration-350 ease-in-out transform ${
           isMobileMenuOpen ? 'translate-y-0 opacity-100' : '-translate-y-4 opacity-0'
         }`}>
-          <Link
-            to="/"
+          <a
+            href="/"
             onClick={() => setIsMobileMenuOpen(false)}
             className={`block text-lg font-medium py-2 text-center transition-colors ${
-              location.pathname === "/" ? "text-[#2d9f8a]" : "text-gray-700"
+              path === "/" ? "text-[#2d9f8a]" : "text-gray-700"
             }`}
           >
             Главная
-          </Link>
+          </a>
 
-          <Link
-            to="/calculator"
+          <a
+            href="/calculator/"
             onClick={() => setIsMobileMenuOpen(false)}
             className={`block text-lg font-medium py-2 text-center transition-colors ${
-              location.pathname === "/calculator" ? "text-[#2d9f8a]" : "text-gray-700"
+              path === "/calculator/" ? "text-[#2d9f8a]" : "text-gray-700"
             }`}
           >
             Калькулятор
-          </Link>
+          </a>
 
-          <Link
-            to="/check"
+          <a
+            href="/check/"
             onClick={() => setIsMobileMenuOpen(false)}
             className={`block text-lg font-medium py-2 text-center transition-colors ${
-              location.pathname === "/check" ? "text-[#2d9f8a]" : "text-gray-700"
+              path === "/check/" ? "text-[#2d9f8a]" : "text-gray-700"
             }`}
           >
             Мои рассрочки
-          </Link>
+          </a>
 
           <div className="pt-4 border-t border-gray-200">
-            <Link
-              to="/calculator"
+            <a
+              href="/calculator/"
               onClick={() => setIsMobileMenuOpen(false)}
               className="block w-full bg-gradient-to-r from-[#043c6f] to-[#5bc5a7] text-white px-6 py-3 rounded-full font-semibold text-center"
             >
               Рассчитать рассрочку
-            </Link>
+            </a>
           </div>
         </div>
       </div>

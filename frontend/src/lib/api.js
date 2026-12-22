@@ -52,7 +52,7 @@ function percentForTerm(term, hasDown) {
   return markupTable[normalizedTerm];
 }
 
-function compute(payload) {
+export function compute(payload) {
   const req = { ...payload };
 
   if (!req.hasGuarantor && !req.hasDown) {

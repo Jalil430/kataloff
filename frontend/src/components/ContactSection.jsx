@@ -21,8 +21,8 @@ export default function ContactSection() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8 mb-10">
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6">
               <div className="flex items-center space-x-4">
                 <div className="w-12 h-12 bg-gradient-to-br from-[#043c6f] to-[#5bc5a7] rounded-xl flex items-center justify-center">
                   <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -31,14 +31,14 @@ export default function ContactSection() {
                 </div>
                 <div>
                   <h3 className="text-lg font-semibold text-[#223042] mb-1">Телефон</h3>
-                  <a href="tel:+79380000599" className="text-[#2d9f8a] hover:text-[#043c6f] transition-colors font-medium">
+                  <a href="tel:+79380000599" className="wrap-anywhere text-[#2d9f8a] hover:text-[#043c6f] transition-colors font-medium">
                     +7 (938) 000-05-99
                   </a>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6">
               <div className="flex items-center space-x-4">
                 <div className="w-12 h-12 bg-gradient-to-br from-[#043c6f] to-[#5bc5a7] rounded-xl flex items-center justify-center">
                   <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -48,7 +48,7 @@ export default function ContactSection() {
                 </div>
                 <div>
                   <h3 className="text-lg font-semibold text-[#223042] mb-1">Email</h3>
-                  <a href="mailto:kataloff.if@yandex.com" className="text-[#2d9f8a] hover:text-[#043c6f] transition-colors font-medium">
+                  <a href="mailto:kataloff.if@yandex.com" className="wrap-anywhere text-[#2d9f8a] hover:text-[#043c6f] transition-colors font-medium">
                     kataloff.if@yandex.com
                   </a>
                 </div>

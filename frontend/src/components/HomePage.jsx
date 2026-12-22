@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import ContactSection from "./ContactSection.jsx";
 
 const LOGO_BLUE = "#043c6f";
@@ -16,25 +15,24 @@ export default function HomePage() {
         <div className="relative container mx-auto px-6 py-20 lg:py-32">
           <div className="max-w-5xl mx-auto text-center">
             <h1 className="text-4xl md:text-6xl font-bold mb-6 leading-tight">
-              Исламское финансирование <span className="text-[#2d9f8a]">без процентов</span>
+              Исламская рассрочка <span className="whitespace-nowrap text-white">в Чечне</span>
             </h1>
             <p className="text-xl md:text-2xl text-white/90 mb-12 leading-relaxed max-w-3xl mx-auto">
-              Получите товары в рассрочку по принципам шариата. Прозрачные условия, 
-              честные расчеты, без скрытых комиссий и процентов.
+              Рассчитайте ежемесячный платёж и узнайте итоговую цену товара с наценкой до подачи заявки. После покупки проверяйте остаток и график платежей с телефона.
             </p>
             <div className="flex flex-col sm:flex-row gap-6 justify-center">
-              <Link
-                to="/calculator"
+              <a
+                href="/calculator/"
                 className="inline-flex items-center justify-center px-8 py-4 bg-white text-[#043c6f] font-semibold rounded-full hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg text-lg"
               >
                 Рассчитать рассрочку
-              </Link>
-              <Link
-                to="/check"
+              </a>
+              <a
+                href="/check/"
                 className="inline-flex items-center justify-center px-8 py-4 bg-white/10 text-white font-semibold rounded-full hover:bg-white/20 transition-all duration-300 border border-white/30 text-lg backdrop-blur-sm"
               >
                 Проверить рассрочку
-              </Link>
+              </a>
             </div>
           </div>
         </div>
@@ -48,7 +46,7 @@ export default function HomePage() {
               Почему выбирают Kataloff?
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Мы предлагаем справедливые условия финансирования в соответствии с исламскими принципами
+              Kataloff помогает жителям Грозного и других городов и сёл Чечни покупать товары в рассрочку по нормам ислама.
             </p>
           </div>
 
@@ -152,14 +150,14 @@ export default function HomePage() {
             Готовы начать?
           </h2>
           <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
-            Рассчитайте условия рассрочки прямо сейчас и получите товар уже сегодня
+            Выберите стоимость товара и срок, чтобы узнать предварительную сумму платежа.
           </p>
-          <Link
-            to="/calculator"
+          <a
+            href="/calculator/"
             className="inline-flex items-center justify-center px-8 py-4 bg-white text-[#043c6f] font-semibold rounded-full hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg text-lg"
           >
             Рассчитать рассрочку
-          </Link>
+          </a>
         </div>
       </section>
 
