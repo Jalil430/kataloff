@@ -45,10 +45,11 @@ test("account, error page and referenced assets", () => {
   }
 });
 
-test("the public calculator exposes a bounded month wheel, a slider and their current quote", () => {
+test("the calculator starts with an editable month field and a slider before touch enhancement", () => {
   const html = read("calculator/index.html");
-  assert.match(html, /id="term"[^>]+role="spinbutton"[^>]+aria-valuemin="3"[^>]+aria-valuemax="10"[^>]+aria-valuenow="3"/);
-  assert.match(html, /class="term-reel"/);
+  assert.match(html, /<label for="term">Срок рассрочки<\/label>/);
+  assert.match(html, /id="term"[^>]+type="text"[^>]+inputMode="numeric"[^>]+value="3"/i);
+  assert.doesNotMatch(html, /class="term-reel"|role="spinbutton"/);
   assert.match(html, /type="range"[^>]+aria-label="Срок рассрочки в месяцах"[^>]+value="3"/);
   assert.match(html, /<output[^>]+for="price term"/);
   assert.match(read("index.html"), /href="\/calculator\/#price=50000&amp;term=6"/);
@@ -65,7 +66,19 @@ test("default quote and all three existing limits survive prerendering", () => {
     assert.ok(html.includes(max.toLocaleString("ru-RU").replaceAll("\u00a0", " ")));
   }
   assert.match(html, /19 900 ₽/);
-  assert.match(html, /59 700 ₽/);
+  assert.match(html, /Итоговая стоимость\s*59 700 ₽/);
+});
+
+test("the public quote keeps monthly markup and drops the repeated explanations", () => {
+  const calculator = read("calculator/index.html").replace(/<[^>]*>/g, "");
+  assert.match(calculator, /Наценка за месяц/);
+  assert.doesNotMatch(calculator, /Наценка за\s*\d+\s*мес\.|Первый взнос составляет от/);
+  const home = read("index.html");
+  assert.doesNotMatch(home, /Как узнать наценку до подачи заявки/);
+  for (const html of [home, calculator]) {
+    assert.match(html, /Итоговая стоимость/);
+    assert.doesNotMatch(html, /Итого с наценкой/);
+  }
 });
 
 test("legacy navigation keeps personal data in the fragment", () => {
@@ -86,10 +99,10 @@ test("legacy navigation keeps personal data in the fragment", () => {
   assert.equal(run(""), undefined);
 });
 
-test("home page explains the actual quote, limits and personal link", () => {
+test("home page shows its six-month example, limits and personal link", () => {
   const page = read("index.html").replaceAll("\u00a0", " ").replace(/<[^>]*>/g, "");
-  const quote = compute({ price: 50000, term: 3, hasGuarantor: true, hasDown: false });
-  for (const n of [quote.monthlyPayment, quote.total, quote.totalMarkup, 70000, 100000, 200000]) {
+  const quote = compute({ price: 50000, term: 6, hasGuarantor: true, hasDown: false });
+  for (const n of [quote.monthlyPayment, quote.total, 70000, 100000, 200000]) {
     assert.ok(page.includes(n.toLocaleString("ru-RU").replaceAll("\u00a0", " ") + " ₽"));
   }
   assert.match(page, /личную ссылку от Kataloff/);
