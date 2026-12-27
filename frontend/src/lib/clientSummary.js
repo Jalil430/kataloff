@@ -3,11 +3,29 @@ const calendar = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Europe/Moscow", year: "numeric", month: "2-digit", day: "2-digit",
 });
 
-function day(value) {
+export function day(value) {
   if (!value) return null;
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return null;
   return calendar.format(date);
+}
+
+// Use the same Moscow calendar day for the summary, contract and individual rows.
+export function paymentStatus(payment, today) {
+  if (payment.is_paid) return "paid";
+  const due = day(payment.due_date);
+  if (!due) return "unknown";
+  if (due < today) return "overdue";
+  return due === today ? "today" : "upcoming";
+}
+
+export function contractStatus(payments, today) {
+  if (!payments?.length) return "unknown";
+  const statuses = payments.map(payment => paymentStatus(payment, today));
+  if (statuses.every(status => status === "paid")) return "paid";
+  if (statuses.includes("overdue")) return "overdue";
+  if (statuses.includes("today")) return "today";
+  return statuses.includes("upcoming") ? "upcoming" : "unknown";
 }
 
 function kopecks(value) {

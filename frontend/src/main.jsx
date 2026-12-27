@@ -7,7 +7,12 @@ const root = document.getElementById("root");
 const pathname = location.pathname.replace(/\/index\.html$/, "/");
 const path = pathname.endsWith("/") ? pathname : pathname + "/";
 
-if (import.meta.env.MODE !== "public-pages" && path === "/check/") {
+if (import.meta.env.MODE === "showcase") {
+  import("./Showcase.jsx").then(module => {
+    const Showcase = module.default;
+    createRoot(root).render(<StrictMode><Showcase /></StrictMode>);
+  });
+} else if (import.meta.env.MODE !== "public-pages" && path === "/check/") {
   import("./Account.jsx").then((module) => {
     const Account = module.default;
     createRoot(root).render(<StrictMode><Account /></StrictMode>);
