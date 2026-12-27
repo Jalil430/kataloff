@@ -1,17 +1,13 @@
 import { TbPlus } from "react-icons/tb";
-import { compute, getInstallmentLimits } from "../lib/api.js";
+import { getInstallmentLimits } from "../lib/api.js";
 import Link from "./SiteLink.jsx";
 
 const rub = value => value.toLocaleString("ru-RU") + " ₽";
-const price = 50_000;
-const example = compute({ price, term: 3, hasGuarantor: true, hasDown: false });
 const downOnly = getInstallmentLimits(false, true);
 const guarantorOnly = getInstallmentLimits(true, false);
 const both = getInstallmentLimits(true, true);
 
 const questions = [
-  ["Как узнать наценку до подачи заявки?",
-    `Из итоговой цены вычтите цену товара в магазине. Например, для покупки за ${rub(price)} на три месяца с поручителем и без первого взноса калькулятор показывает три платежа по ${rub(example.monthlyPayment)}. Всего вы заплатите ${rub(example.total)}, из них наценка составит ${rub(example.totalMarkup)}. Это предварительный расчёт.`],
   ["Можно ли оформить рассрочку без поручителя?",
     `Да, если цена товара не превышает ${rub(downOnly.maxPrice)}. Нужен первый взнос от 20% общей суммы рассрочки с учётом наценки. Максимальный срок по калькулятору — ${downOnly.maxTerm} месяцев.`],
   ["Можно ли обойтись без первого взноса?",

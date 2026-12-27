@@ -115,6 +115,18 @@
 }
 .amount-field span { color: #506171; font-weight: 550; font-size: .85em; }
 .amount-field:not([data-unit="₽"]) input { width: 3ch; }
+.calc-line .amount-field:has(#term) {
+  position: relative;
+  justify-content: flex-end;
+  width: 6.25em;
+}
+.calc-line #term {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding-right: 3.25em;
+}
+.calc-line #term + span { pointer-events: none; line-height: calc(1.4 / .85); }
 .amount-field:focus-within, .finance-form input:focus {
   background-color: white;
   border-color: #148276;
@@ -168,9 +180,9 @@
 }
 .term-setting label { display: block; padding-block: .5rem; }
 .term-wheel {
-  --pitch: 2.25rem;
+  --pitch: 2.75rem;
   position: relative;
-  height: calc(var(--pitch) * 4.5);
+  height: calc(var(--pitch) * 3);
   font-variant-numeric: tabular-nums;
   font-size: clamp(1.125rem, 1.65vw, 1.3125rem);
   font-weight: 625;
@@ -183,12 +195,12 @@
   scrollbar-width: none;
   overscroll-behavior-y: contain;
   scroll-snap-type: y mandatory;
-  padding-block: calc(var(--pitch) * 1.75);
+  padding-block: var(--pitch);
   touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
   cursor: grab;
-  mask-image: linear-gradient(transparent, #0007 9%, #000a 28%, black 43% 57%, #000a 72%, #0007 91%, transparent);
+  mask-image: linear-gradient(transparent, #000c 12%, black 37% 63%, #000c 88%, transparent);
 }
 .term-reel::-webkit-scrollbar { display: none; }
 .term-reel[data-dragging] { scroll-snap-type: none; cursor: grabbing; }
@@ -204,7 +216,8 @@
   --distance: calc(var(--month) - var(--position, var(--initial-term)));
   --offset: min(3, max(var(--distance), -1 * var(--distance)));
   transform: rotateX(calc(var(--distance) * -22deg)) scale(calc(1 - .09 * var(--offset)));
-  opacity: calc(1 - .22 * var(--offset));
+  /* Fade the outer row before the next one enters the three-row view. */
+  opacity: min(1 - .22 * var(--offset), 3 - 2 * var(--offset));
 }
 .term-wheel .amount-field {
   position: absolute;
@@ -284,7 +297,7 @@
 .calc-limits summary { width: 100%; justify-content: flex-start; }
 .calc-limits summary > svg:first-child { margin-inline: 1px .4rem; }
 .calc-limits summary > svg:last-child { margin-left: auto; }
-.calc-limits dl { margin-block: .5rem 1rem; }
+.calc-limits dl { margin-block: .5rem .125rem; }
 .calc-limits dl > div {
   padding-block: .625rem;
   display: flex;
@@ -292,10 +305,9 @@
   flex-wrap: wrap;
   gap: .25rem .75rem;
   font-size: .875rem;
-  border-bottom: 1px solid var(--line);
 }
+.calc-limits dl > div + div { border-top: 1px solid var(--line); }
 .calc-limits dd { font-weight: 600; }
-.calc-limits p { color: var(--site-muted); font-size: .875rem; line-height: 1.6; margin-bottom: .75rem; }
 .quote {
   position: sticky;
   top: calc(var(--site-bar-height) + 1rem);
@@ -719,7 +731,7 @@ body:has(.application-dialog[open]) { overflow: hidden; }
   .amount-field { padding-inline: .625rem; }
   .calc-line { gap: .375rem; }
   .term-setting { grid-template-columns: minmax(0, 1fr) 6rem; gap: .875rem; }
-  .term-wheel { --pitch: 2rem; }
+  .term-wheel { --pitch: 2.5rem; }
   .finance-title:has(.reset-plan) h1 { font-size: 7.6vw; }
   .quote-total dd { font-size: 1.125rem; }
   .quote-details dl { font-size: .875rem; }

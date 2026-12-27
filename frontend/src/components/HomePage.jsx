@@ -65,7 +65,7 @@ function Example() {
       </div>
       <output htmlFor="example-amount" aria-atomic="true">
         <strong>{fmtRub(monthlyPayment)} <span>в месяц</span></strong>
-        Итого с наценкой {fmtRub(total)}
+        Итоговая стоимость {fmtRub(total)}
       </output>
       <Link to="/calculator" state={{ price, term }} className="site-action site-light-action">
         Открыть калькулятор <TbArrowRight aria-hidden="true" size={21} />
