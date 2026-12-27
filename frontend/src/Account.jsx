@@ -6,7 +6,7 @@ export default function Account() {
   return (
     <HashRouter>
       <Header path="/check/" />
-      <main><ClientSearch /></main>
+      <ClientSearch />
     </HashRouter>
   );
 }

@@ -29,8 +29,8 @@ needs the existing FinPay configuration.
 ## Publishing via GitHub Pages
 
 For changes limited to the public site, use `npm run build:public` from `frontend`.
-This renders and tests both public pages while preserving the deployed account
-in `docs/check/` and `docs/assets/`. The account still receives legacy links in
+This renders and tests both public pages in a separate `public-static/` bundle
+while preserving `docs/check/` and its `static/` or legacy `assets/` files. The account still receives legacy links in
 the URL fragment. This mode requires those existing files and skips rebuilding
 the private lookup. It does not need new FinPay credentials.
 

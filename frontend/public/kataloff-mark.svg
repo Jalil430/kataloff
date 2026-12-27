@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1120" viewBox="67 5 1120 1120" role="img" aria-labelledby="title">
+  <title id="title">Kataloff</title>
+  <defs>
+    <path id="west" d="M84 565.5 303 345.5H556.5L630 418.8 580 469 527.5 417H332L184.5 565.5 333 716.5H419V788.5H307Z"/>
+    <path id="east" d="M836 345.5H952L1170.5 565.5 949 789H696L624 717 674 666 724.5 716.5H921L1071 565.5 922.5 417H836Z"/>
+    <path id="north" d="M417 224 627 14 838 224.5V504L558 788.5H487V716.5H531L766.5 478.5V252.5L627 113 488 252.5V345.5H417Z"/>
+    <path id="south" d="M417 627 696 345.5H767V417H724.5L488.5 655.5V876.5L627 1015.5 766.5 876.5V787.5H838V905.5L627 1115.5 417 905.5Z"/>
+    <clipPath id="west-edge"><use href="#west"/></clipPath>
+    <clipPath id="east-edge"><use href="#east"/></clipPath>
+    <clipPath id="north-edge"><use href="#north"/></clipPath>
+    <clipPath id="south-edge"><use href="#south"/></clipPath>
+
+    <linearGradient id="west-ribbon" gradientUnits="userSpaceOnUse" x1="0" y1="345.5" x2="0" y2="788.5">
+      <stop stop-color="#75E6C9"/>
+      <stop offset=".18" stop-color="#5CDCC9"/>
+      <stop offset=".45" stop-color="#27C2C5"/>
+      <stop offset=".68" stop-color="#04ACC0"/>
+      <stop offset="1" stop-color="#026699"/>
+    </linearGradient>
+    <radialGradient id="west-mint" gradientUnits="userSpaceOnUse" cx="491" cy="362" r="189" gradientTransform="translate(0 174) scale(1 .52)">
+      <stop stop-color="#A3F7CA"/>
+      <stop offset=".45" stop-color="#A3F7CA" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#A3F7CA" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="west-shadow" gradientUnits="userSpaceOnUse" cx="426" cy="755" r="136">
+      <stop stop-color="#01447D"/>
+      <stop offset="1" stop-color="#01447D" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="east-ribbon" gradientUnits="userSpaceOnUse" x1="0" y1="345.5" x2="0" y2="789">
+      <stop stop-color="#015889"/>
+      <stop offset=".16" stop-color="#026FA8"/>
+      <stop offset=".43" stop-color="#04A5CE"/>
+      <stop offset=".61" stop-color="#2DBFC9"/>
+      <stop offset="1" stop-color="#54D5CB"/>
+    </linearGradient>
+    <radialGradient id="east-mint" gradientUnits="userSpaceOnUse" cx="816" cy="754" r="195" gradientTransform="translate(0 354) scale(1 .53)">
+      <stop stop-color="#77EDD0"/>
+      <stop offset=".35" stop-color="#77EDD0" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#77EDD0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="east-shadow" gradientUnits="userSpaceOnUse" cx="642" cy="690" r="101">
+      <stop stop-color="#007E89"/>
+      <stop offset=".38" stop-color="#007E89" stop-opacity=".83"/>
+      <stop offset="1" stop-color="#007E89" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="east-upper-shadow" gradientUnits="userSpaceOnUse" cx="822" cy="382" r="95">
+      <stop stop-color="#01417E"/>
+      <stop offset="1" stop-color="#01417E" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="north-ribbon" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="788.5">
+      <stop stop-color="#79E3C4"/>
+      <stop offset=".16" stop-color="#99F1C5"/>
+      <stop offset=".29" stop-color="#A2F7C7"/>
+      <stop offset=".41" stop-color="#A2F7C7"/>
+      <stop offset=".52" stop-color="#94F0C3"/>
+      <stop offset=".62" stop-color="#84EAC1"/>
+      <stop offset=".70" stop-color="#71E0BE"/>
+      <stop offset=".75" stop-color="#60D9BD"/>
+      <stop offset=".79" stop-color="#47CAB8"/>
+      <stop offset=".82" stop-color="#33BAB1"/>
+      <stop offset=".85" stop-color="#20A9AD"/>
+      <stop offset=".89" stop-color="#0B95B2"/>
+      <stop offset=".92" stop-color="#0382B4"/>
+      <stop offset="1" stop-color="#025D9F"/>
+    </linearGradient>
+    <linearGradient id="north-upper-teal" gradientUnits="userSpaceOnUse" x1="472" y1="44" x2="472" y2="345.5">
+      <stop stop-color="#65DCC6"/>
+      <stop offset=".48" stop-color="#4ED5C4"/>
+      <stop offset=".74" stop-color="#41CCC2"/>
+      <stop offset="1" stop-color="#02A4AE"/>
+    </linearGradient>
+    <linearGradient id="north-teal-fade" gradientUnits="userSpaceOnUse" x1="480" y1="0" x2="723" y2="0">
+      <stop stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="north-teal-mask" maskUnits="userSpaceOnUse" x="416" y="13" width="330" height="333" style="mask-type:alpha">
+      <rect x="416" y="13" width="330" height="333" fill="url(#north-teal-fade)"/>
+    </mask>
+    <radialGradient id="north-tail-shadow" gradientUnits="userSpaceOnUse" cx="483" cy="754" r="76">
+      <stop stop-color="#004788"/>
+      <stop offset="1" stop-color="#004788" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="south-ribbon" gradientUnits="userSpaceOnUse" x1="0" y1="345.5" x2="0" y2="1115.5">
+      <stop stop-color="#0268AC"/>
+      <stop offset=".07" stop-color="#0479B9"/>
+      <stop offset=".13" stop-color="#1399C4"/>
+      <stop offset=".19" stop-color="#36C0C7"/>
+      <stop offset=".28" stop-color="#65E7C8"/>
+      <stop offset=".34" stop-color="#5CE6C4"/>
+      <stop offset=".42" stop-color="#3ED9C0"/>
+      <stop offset=".56" stop-color="#21CEC0"/>
+      <stop offset=".69" stop-color="#04BEBE"/>
+      <stop offset=".83" stop-color="#02B8BC"/>
+      <stop offset="1" stop-color="#039EA9"/>
+    </linearGradient>
+    <radialGradient id="south-head-shadow" gradientUnits="userSpaceOnUse" cx="780" cy="381" r="77">
+      <stop stop-color="#014985"/>
+      <stop offset="1" stop-color="#014985" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="south-low-teal" gradientUnits="userSpaceOnUse" cx="855" cy="858" r="340">
+      <stop stop-color="#02828F"/>
+      <stop offset=".55" stop-color="#0299A2" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#0299A2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="south-low-shadow" gradientUnits="userSpaceOnUse" cx="800" cy="782" r="98">
+      <stop stop-color="#006D76"/>
+      <stop offset="1" stop-color="#006D76" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="west-under" gradientUnits="userSpaceOnUse" x1="440" y1="415" x2="502" y2="548">
+      <stop stop-color="#084F93"/>
+      <stop offset=".44" stop-color="#1A62A7"/>
+      <stop offset="1" stop-color="#034685"/>
+    </linearGradient>
+    <linearGradient id="east-under" gradientUnits="userSpaceOnUse" x1="741" y1="601" x2="823" y2="718">
+      <stop stop-color="#003369"/>
+      <stop offset=".54" stop-color="#04549B"/>
+      <stop offset="1" stop-color="#014287"/>
+    </linearGradient>
+    <linearGradient id="centre-west" gradientUnits="userSpaceOnUse" x1="541" y1="589" x2="610" y2="655">
+      <stop stop-color="#037F95"/>
+      <stop offset=".55" stop-color="#02AABD"/>
+      <stop offset="1" stop-color="#029EAF"/>
+    </linearGradient>
+    <linearGradient id="centre-east" gradientUnits="userSpaceOnUse" x1="648" y1="478" x2="710" y2="548">
+      <stop stop-color="#027D7F"/>
+      <stop offset=".53" stop-color="#02B6AD"/>
+      <stop offset="1" stop-color="#029C98"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Short sections of ribbon sit underneath the visible crossings. -->
+  <path fill="url(#west-under)" d="M417 416H488V480L527 519 477.5 567 417 503Z"/>
+  <path fill="url(#east-under)" d="M776 566 838 628V718H766.5V656L726 615Z"/>
+  <path fill="url(#centre-west)" d="M573 565 628 621 579 670 524 615Z"/>
+  <path fill="url(#centre-east)" d="M674 464 729 519 679 568 624 515Z"/>
+
+  <g clip-path="url(#west-edge)">
+    <rect x="84" y="345" width="547" height="444" fill="url(#west-ribbon)"/>
+    <rect x="84" y="345" width="547" height="444" fill="url(#west-mint)"/>
+    <rect x="84" y="345" width="547" height="444" fill="url(#west-shadow)"/>
+  </g>
+  <g clip-path="url(#south-edge)">
+    <rect x="417" y="345" width="421" height="771" fill="url(#south-ribbon)"/>
+    <rect x="417" y="345" width="421" height="771" fill="url(#south-head-shadow)"/>
+    <rect x="417" y="345" width="421" height="771" fill="url(#south-low-teal)"/>
+    <rect x="417" y="345" width="421" height="771" fill="url(#south-low-shadow)"/>
+  </g>
+  <g clip-path="url(#east-edge)">
+    <rect x="624" y="345" width="547" height="444" fill="url(#east-ribbon)"/>
+    <rect x="624" y="345" width="547" height="444" fill="url(#east-mint)"/>
+    <rect x="624" y="345" width="547" height="444" fill="url(#east-shadow)"/>
+    <rect x="624" y="345" width="547" height="444" fill="url(#east-upper-shadow)"/>
+  </g>
+  <g clip-path="url(#north-edge)">
+    <rect x="417" y="13" width="421" height="776" fill="url(#north-ribbon)"/>
+    <rect x="417" y="13" width="330" height="333" fill="url(#north-upper-teal)" mask="url(#north-teal-mask)"/>
+    <rect x="417" y="13" width="421" height="776" fill="url(#north-tail-shadow)"/>
+  </g>
+</svg>

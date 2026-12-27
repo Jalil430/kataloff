@@ -6,9 +6,7 @@ export default function App({ path }) {
   return (
     <>
       <Header path={path} />
-      <main>
-        {path === "/calculator/" ? <Calculator /> : <HomePage />}
-      </main>
+      {path === "/calculator/" ? <Calculator /> : <HomePage />}
     </>
   );
 }

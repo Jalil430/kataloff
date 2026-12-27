@@ -1,9 +1,30 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { clientSummary } from "../src/lib/clientSummary.js";
+import { clientSummary, contractStatus, paymentStatus } from "../src/lib/clientSummary.js";
 
 const summary = { total_paid: "41666.67", total_remaining: "208333.33" };
 const today = "2026-12-18";
+
+test("the schedule and the next payment use the same calendar day in Moscow", () => {
+  const payment = { due_date: "2026-12-17T22:30:00Z", expected_amount: 900, paid_amount: 350 };
+  assert.equal(paymentStatus(payment, today), "today");
+  assert.equal(contractStatus([payment], today), "today");
+  const result = clientSummary({ summary, installments: [{ payments: [payment] }] }, today);
+  assert.deepEqual(result.next, { date: today, amount: 550 });
+});
+
+test("contract status prioritises overdue balances and does not invent a missing due date", () => {
+  const late = { due_date: "2026-12-16" };
+  const due = { due_date: today };
+  const later = { due_date: "2027-01-16" };
+  const paid = { ...late, is_paid: true };
+  assert.equal(contractStatus([late, due, later], today), "overdue");
+  assert.equal(contractStatus([paid, due, later], today), "today");
+  assert.equal(contractStatus([paid, later], today), "upcoming");
+  assert.equal(contractStatus([paid], today), "paid");
+  assert.equal(contractStatus([], today), "unknown");
+  assert.equal(paymentStatus({ due_date: null }, today), "unknown");
+});
 
 test("groups today's balances across contracts and excludes overdue and paid amounts", () => {
   const result = clientSummary({ summary, installments: [

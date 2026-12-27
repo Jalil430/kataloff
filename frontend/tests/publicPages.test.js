@@ -38,10 +38,21 @@ test("account, error page and referenced assets", () => {
   }
   for (const path of ["index.html", "calculator/index.html", "check/index.html"]) {
     const html = read(path);
-    for (const [, file] of html.matchAll(/(?:src|href)="\/([^"?]+\.(?:png|css|js))/g)) {
+    assert.doesNotMatch(html, /(?:src|srcSet|href)="\/src\//i);
+    for (const [, file] of html.matchAll(/(?:src|srcset|href)="\/([^"?]+\.(?:png|css|js|svg))/gi)) {
       assert.ok(existsSync(new URL("../dist/" + file, import.meta.url)), file);
     }
   }
+});
+
+test("the public calculator exposes a bounded month wheel, a slider and their current quote", () => {
+  const html = read("calculator/index.html");
+  assert.match(html, /id="term"[^>]+role="spinbutton"[^>]+aria-valuemin="3"[^>]+aria-valuemax="10"[^>]+aria-valuenow="3"/);
+  assert.match(html, /class="term-reel"/);
+  assert.match(html, /type="range"[^>]+aria-label="Срок рассрочки в месяцах"[^>]+value="3"/);
+  assert.match(html, /<output[^>]+for="price term"/);
+  assert.match(read("index.html"), /href="\/calculator\/#price=50000&amp;term=6"/);
+  assert.equal(read("CNAME").trim(), "kataloff-if.ru");
 });
 
 test("default quote and all three existing limits survive prerendering", () => {

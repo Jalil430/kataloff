@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { createServer } from "vite";
 
 const origin = "https://kataloff-if.ru";
@@ -43,7 +43,8 @@ function metadata({ path, title, description }) {
     <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph })}</script>`;
 }
 
-const template = await readFile("dist/index.html", "utf8");
+const template = (await readFile("dist/index.html", "utf8")).replaceAll("\r\n", "\n");
+await copyFile("node_modules/@fontsource-variable/montserrat/LICENSE", "dist/Montserrat-LICENSE.txt");
 const root = '<div id="root"></div>';
 const title = "<title>Kataloff</title>";
 if (!template.includes(root) || !template.includes(title)) throw Error("Missing HTML template markers");
@@ -76,11 +77,12 @@ ${urls}
 if (process.argv.includes("--public-only")) {
   const { cp } = await import("node:fs/promises");
   const account = await readFile("../docs/check/index.html", "utf8");
-  if (!account.includes('src="/assets/') || !account.includes("noindex")) {
+  const assetDir = account.match(/src="\/(static|assets)\/[^"]+\.js"/)?.[1];
+  if (!assetDir || !account.includes("noindex")) {
     throw Error("No compatible, independently built account. Use the full configured build.");
   }
   await cp("../docs/check", "dist/check", { recursive: true });
-  await cp("../docs/assets", "dist/assets", { recursive: true });
+  await cp("../docs/" + assetDir, "dist/" + assetDir, { recursive: true });
 } else {
   await mkdir("dist/check", { recursive: true });
   await writeFile("dist/check/index.html", template.replace(title,

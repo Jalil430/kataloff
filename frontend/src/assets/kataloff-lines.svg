@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -500 590 1000" fill="none" stroke="#90eedc" stroke-width="1.5">
+  <defs>
+    <g id="links" transform="translate(-627 -565)">
+      <path d="M836 346h116l219 220-222 223H696l-72-72 50-51 51 51h196l150-151-149-149h-86z"/>
+      <path d="M417 224 627 14l211 211v279L558 789h-71v-72h44l235-239V253L627 113 488 253v93h-71z"/>
+      <path d="M417 627 696 346h71v71h-43L488 656v221l139 139 140-140v-89h71v118l-211 211-210-211z"/>
+      <path d="M84 566l219-220h254l73 73-50 50-53-52H332L185 566l148 151h86v72H307z"/>
+    </g>
+  </defs>
+  <use href="#links"/>
+  <use href="#links" transform="scale(.985)"/>
+  <use href="#links" transform="scale(.97)"/>
+  <use href="#links" transform="scale(.955)"/>
+  <use href="#links" transform="scale(.94)"/>
+  <use href="#links" transform="scale(.925)"/>
+  <use href="#links" transform="scale(.91)"/>
+</svg>

@@ -1,4 +1,4 @@
-const DEFAULT_WHATSAPP_NUMBER = "79380000599";
+export const WHATSAPP_NUMBER = import.meta.env?.VITE_WHATSAPP_NUMBER || "79380000599";
 
 const WITH_DOWN_MARKUP_BY_TERM = {
   3: 14.4,
@@ -52,7 +52,17 @@ function percentForTerm(term, hasDown) {
   return markupTable[normalizedTerm];
 }
 
-export function compute(payload) {
+// Both the range limits and the quote are based on the price including markup.
+function withMarkup(price, percent) {
+  return price + price * (percent / 100);
+}
+
+export function getDownPaymentBounds(price, term) {
+  const max = withMarkup(price, percentForTerm(term, true));
+  return { min: Math.min(roundTo50(max * 0.2), max), max };
+}
+
+export function calculateInstallment(payload) {
   const req = { ...payload };
 
   if (!req.hasGuarantor && !req.hasDown) {
@@ -69,8 +79,7 @@ export function compute(payload) {
   }
 
   const tradeMarkupPercent = percentForTerm(req.term, req.hasDown);
-  const totalMarkup = req.price * (tradeMarkupPercent / 100);
-  const totalWithMarkup = req.price + totalMarkup;
+  const totalWithMarkup = withMarkup(req.price, tradeMarkupPercent);
 
   let downPayment = 0;
   if (req.hasDown) {
@@ -106,12 +115,7 @@ export function compute(payload) {
  * Расчёт рассрочки в браузере. Повторяет правила прежнего Go API.
  */
 export async function sendCalc(payload) {
-  return compute(payload);
+  return calculateInstallment(payload);
 }
 
-/**
- * Получение WhatsApp-номера продавца из публичной frontend-конфигурации.
- */
-export async function getWhatsAppNumber() {
-  return import.meta.env?.VITE_WHATSAPP_NUMBER || DEFAULT_WHATSAPP_NUMBER;
-}
+export { calculateInstallment as compute };

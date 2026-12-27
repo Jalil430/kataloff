@@ -1,161 +1,133 @@
+import { useState } from "react";
+import Link from "./SiteLink.jsx";
+import {
+  TbArrowRight, TbChevronDown, TbCalendarMonth,
+  TbShoppingBag, TbWallet,
+} from "react-icons/tb";
+import { calculateInstallment, getInstallmentLimits } from "../lib/api.js";
+import { fmtRub } from "../lib/format.js";
 import ContactSection from "./ContactSection.jsx";
 import Questions from "./Questions.jsx";
 
+const both = getInstallmentLimits(true, true);
+const guarantorOnly = getInstallmentLimits(true, false);
+const terms = [3, 6, guarantorOnly.maxTerm];
+
+const steps = [
+  ["Выберите товар", "Узнайте цену в магазине и подберите удобный срок в калькуляторе."],
+  ["Отправьте заявку", "Укажите имя и название товара. Отправьте расчёт менеджеру в WhatsApp и согласуйте условия."],
+  ["Заберите покупку", "После одобрения Kataloff выкупит товар. Подпишите договор, заберите покупку и платите по графику."],
+];
+
+function Example() {
+  const [price, setPrice] = useState(50_000);
+  const [term, setTerm] = useState(6);
+  const { monthlyPayment, total } = calculateInstallment({
+    price, term, hasGuarantor: true, hasDown: false,
+  });
+  const min = 5_000;
+
+  return (
+    <section className="payment-example" aria-labelledby="example-title">
+      <h3 id="example-title">Пример расчёта</h3>
+      <p>С поручителем, без первого взноса</p>
+      <div className="example-price">
+        <label htmlFor="example-amount">Цена товара</label>
+        <strong>{fmtRub(price)}</strong>
+      </div>
+      <input
+        id="example-amount"
+        type="range"
+        min={min}
+        max={guarantorOnly.maxPrice}
+        step={1000}
+        value={price}
+        aria-valuetext={fmtRub(price)}
+        onChange={event => setPrice(event.target.valueAsNumber)}
+        style={{ "--filled": `${100 * (price - min) / (guarantorOnly.maxPrice - min)}%` }}
+      />
+      <div
+        className="example-terms"
+        role="group"
+        aria-label="Срок рассрочки"
+        style={{ "--selection": terms.indexOf(term) }}
+      >
+        {terms.map(months => (
+          <button
+            key={months}
+            type="button"
+            aria-pressed={term === months}
+            onClick={() => setTerm(months)}
+          >
+            {months} мес.
+          </button>
+        ))}
+      </div>
+      <output htmlFor="example-amount" aria-atomic="true">
+        <strong>{fmtRub(monthlyPayment)} <span>в месяц</span></strong>
+        Итого с наценкой {fmtRub(total)}
+      </output>
+      <Link to="/calculator" state={{ price, term }} className="site-action site-light-action">
+        Открыть калькулятор <TbArrowRight aria-hidden="true" size={21} />
+      </Link>
+    </section>
+  );
+}
+
 export default function HomePage() {
   return (
-    <div className="min-h-[calc(100vh-80px)] bg-[#f6f7fb]">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#043c6f] via-[#2B7A8F] to-[#5bc5a7] text-white">
-        <div className="absolute inset-0 bg-black/10"></div>
-        <div className="relative container mx-auto px-6 py-20 lg:py-32">
-          <div className="max-w-5xl mx-auto text-center">
-            <h1 className="text-4xl md:text-6xl font-bold mb-6 leading-tight">
-              Исламская рассрочка <span className="whitespace-nowrap text-white">в Чечне</span>
-            </h1>
-            <p className="text-xl md:text-2xl text-white/90 mb-12 leading-relaxed max-w-3xl mx-auto">
-              До заявки узнайте полную цену и платёж в месяц. После покупки следите за графиком и остатком с телефона по личной ссылке.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-6 justify-center">
-              <a
-                href="/calculator/"
-                className="inline-flex items-center justify-center px-8 py-4 bg-white text-[#043c6f] font-semibold rounded-full hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg text-lg"
-              >
-                Рассчитать рассрочку
-              </a>
-              <a
-                href="/check/"
-                className="inline-flex items-center justify-center px-8 py-4 bg-white/10 text-white font-semibold rounded-full hover:bg-white/20 transition-all duration-300 border border-white/30 text-lg backdrop-blur-sm"
-              >
-                Мои рассрочки
-              </a>
+    <>
+      <main className="home">
+        <section className="home-hero" aria-labelledby="home-title">
+          <div className="site-width hero-copy">
+            <h1 id="home-title">Исламская <span>рассрочка</span></h1>
+            <p>Вы выбираете товар. Kataloff покупает его и&nbsp;продаёт вам в&nbsp;рассрочку с&nbsp;фиксированной наценкой.</p>
+            <div className="hero-actions">
+              <Link to="/calculator" className="site-action site-light-action">
+                Рассчитать платёж <TbArrowRight aria-hidden="true" size={22} />
+              </Link>
+              <Link to="/#how" className="site-action hero-explain">
+                Как это работает <TbChevronDown aria-hidden="true" size={19} />
+              </Link>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Features Section */}
-      <section className="py-20 bg-white">
-        <div className="container mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-[#223042] mb-4">
-              Как устроена рассрочка Kataloff
-            </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Жители Грозного и других населённых пунктов Чечни могут подать заявку онлайн. Вы выбираете товар, мы покупаем его и продаём вам в рассрочку с согласованной наценкой.
-            </p>
+        <dl id="terms" className="site-width home-terms" aria-label="Условия рассрочки">
+          <div>
+            <dt><TbShoppingBag aria-hidden="true" />С поручителем и взносом</dt>
+            <dd>До {fmtRub(both.maxPrice)}</dd>
           </div>
-
-          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-200 hover:shadow-lg transition-shadow">
-              <div className="w-16 h-16 bg-gradient-to-br from-[#043c6f] to-[#5bc5a7] rounded-2xl flex items-center justify-center mb-6">
-                <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-semibold text-[#223042] mb-4">Цена до покупки</h3>
-              <p className="text-gray-600 leading-relaxed">
-                В калькуляторе видно, сколько вы заплатите за товар с учётом наценки. Точную цену согласуем до подписания договора.
-              </p>
-            </div>
-
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-200 hover:shadow-lg transition-shadow">
-              <div className="w-16 h-16 bg-gradient-to-br from-[#043c6f] to-[#5bc5a7] rounded-2xl flex items-center justify-center mb-6">
-                <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-semibold text-[#223042] mb-4">Выбор условий</h3>
-              <p className="text-gray-600 leading-relaxed">
-                Меняйте срок и первый взнос, чтобы сравнить ежемесячный платёж и общую сумму покупки.
-              </p>
-            </div>
-
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-200 hover:shadow-lg transition-shadow">
-              <div className="w-16 h-16 bg-gradient-to-br from-[#043c6f] to-[#5bc5a7] rounded-2xl flex items-center justify-center mb-6">
-                <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-semibold text-[#223042] mb-4">Личный кабинет</h3>
-              <p className="text-gray-600 leading-relaxed">
-                Откройте личную ссылку от Kataloff. Вы увидите, сколько уже внесли, сколько осталось и когда следующий платёж.
-              </p>
-            </div>
+          <div>
+            <dt><TbCalendarMonth aria-hidden="true" />Срок рассрочки</dt>
+            <dd>3–{both.maxTerm} месяцев</dd>
           </div>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="py-20 bg-[#f6f7fb]">
-        <div className="container mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-[#223042] mb-4">
-              Как подать заявку с телефона
-            </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Для начала узнайте цену товара в магазине.
-            </p>
+          <div>
+            <dt><TbWallet aria-hidden="true" />Первый взнос с поручителем</dt>
+            <dd>От 0 ₽</dd>
           </div>
+        </dl>
 
-          <div className="max-w-4xl mx-auto">
-            <div className="grid md:grid-cols-3 gap-8">
-              <div className="text-center">
-                <div className="w-20 h-20 bg-gradient-to-br from-[#043c6f] to-[#5bc5a7] rounded-full flex items-center justify-center mx-auto mb-6">
-                  <span className="text-2xl font-bold text-white">1</span>
-                </div>
-                <h3 className="text-xl font-semibold text-[#223042] mb-4">Сравните платежи</h3>
-                <p className="text-gray-600">
-                  Укажите цену товара и срок в калькуляторе. Выберите, есть ли у вас поручитель и первый взнос.
-                </p>
-              </div>
-
-              <div className="text-center">
-                <div className="w-20 h-20 bg-gradient-to-br from-[#043c6f] to-[#5bc5a7] rounded-full flex items-center justify-center mx-auto mb-6">
-                  <span className="text-2xl font-bold text-white">2</span>
-                </div>
-                <h3 className="text-xl font-semibold text-[#223042] mb-4">Укажите товар</h3>
-                <p className="text-gray-600">
-                  Нажмите «Оформить рассрочку». Введите ФИО и название товара.
-                </p>
-              </div>
-
-              <div className="text-center">
-                <div className="w-20 h-20 bg-gradient-to-br from-[#043c6f] to-[#5bc5a7] rounded-full flex items-center justify-center mx-auto mb-6">
-                  <span className="text-2xl font-bold text-white">3</span>
-                </div>
-                <h3 className="text-xl font-semibold text-[#223042] mb-4">Отправьте заявку</h3>
-                <p className="text-gray-600">
-                  Проверьте сообщение в WhatsApp и отправьте его. Мы рассмотрим заявку и свяжемся с вами.
-                </p>
-              </div>
+        <section id="how" className="home-process">
+          <div className="site-width home-process-inner">
+            <div>
+              <h2>Как это работает</h2>
+              <p>Жители Грозного и других городов и сёл Чечни могут подать заявку онлайн.</p>
+              <ol>
+                {steps.map(([title, text]) => (
+                  <li key={title}>
+                    <h3>{title}</h3>
+                    <p>{text}</p>
+                  </li>
+                ))}
+              </ol>
             </div>
+            <Example />
           </div>
-        </div>
-      </section>
-
-
-
-      <Questions />
-
-      {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-[#043c6f] to-[#5bc5a7] text-white">
-        <div className="container mx-auto px-6 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-6">
-            Сколько платить в месяц?
-          </h2>
-          <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
-            Рассчитайте платёж и полную цену покупки без ввода личных данных.
-          </p>
-          <a
-            href="/calculator/"
-            className="inline-flex items-center justify-center px-8 py-4 bg-white text-[#043c6f] font-semibold rounded-full hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-lg text-lg"
-          >
-            Рассчитать рассрочку
-          </a>
-        </div>
-      </section>
-
+        </section>
+        <Questions />
+      </main>
       <ContactSection />
-    </div>
+    </>
   );
 }

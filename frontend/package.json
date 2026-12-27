@@ -13,6 +13,7 @@
     "build:public": "vite build --mode public-pages && node scripts/prerender.mjs --public-only && node --test tests/*.test.js && node scripts/pages.mjs --public-only"
   },
   "dependencies": {
+    "@fontsource-variable/montserrat": "^5.3.1",
     "@tailwindcss/vite": "^4.1.14",
     "lottie-react": "^2.4.1",
     "react": "^19.1.1",
